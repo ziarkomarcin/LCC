@@ -13,7 +13,7 @@ from urllib.request import urlopen
 # Isolated mode (-I) excludes the script directory from imports.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from topics import Reports, send
-from speed_reports import SpeedReports
+from speed_reports import SpeedReports, latest, render
 
 CONFIG = Path.home() / ".config/lcc/.env"
 VERSION = "0.2.0"
@@ -124,11 +124,17 @@ def reply(message, owner):
     }.get(message.get("text"))
 
 
-def run():
+def run(preview=False):
     config = dict(line.split("=", 1) for line in CONFIG.read_text().splitlines())
     api = Telegram(config["BOT_TOKEN"])
     owner = int(config["OWNER_ID"])
     reports = Reports(api, owner, CONFIG.parent)
+    if preview:
+        row = latest()
+        if row is None:
+            sys.exit("No tracker result available.")
+        reports.report("speedtest", render(row)[1], html=True)
+        return
     notifications = SpeedReports(reports)
     for message in updates(api, idle=notifications.poll):
         try:
@@ -154,8 +160,10 @@ if __name__ == "__main__":
     try:
         if sys.argv[1:] == ["setup"]:
             sys.exit(setup())
+        if sys.argv[1:] == ["preview-speedtest"]:
+            sys.exit(run(preview=True))
         if sys.argv[1:]:
-            sys.exit("Usage: python3 lcc.py [setup]")
+            sys.exit("Usage: python3 lcc.py [setup|preview-speedtest]")
         run()
     except KeyboardInterrupt:
         sys.exit(0)

@@ -8,8 +8,10 @@ import time
 NAMES = {"speedtest": "Speedtest", "hardware": "Hardware", "alerts": "Alerts"}
 
 
-def send(api, owner, text, thread=None):
+def send(api, owner, text, thread=None, *, html=False):
     target = {} if thread is None else {"message_thread_id": thread}
+    if html:
+        target["parse_mode"] = "HTML"
     api.call("sendMessage", chat_id=owner, text=text, **target)
 
 
@@ -45,12 +47,12 @@ class Reports:
         os.replace(f.name, self.path)
         self.ids = updated
 
-    def report(self, key, text):
+    def report(self, key, text, *, html=False):
         if self.path is None and not self.load():
             raise ValueError("Topics disabled")
         if key not in self.ids:
             raise ValueError("Missing destination")
-        send(self.api, self.owner, text, self.ids[key])
+        send(self.api, self.owner, text, self.ids[key], html=html)
 
     def command(self, message):
         # The caller must authenticate the private sender first.

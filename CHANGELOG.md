@@ -3,6 +3,7 @@
 Entries describe repository history. Version headings do not imply published GitHub releases.
 
 ## Unreleased
+- Format Telegram speed reports as compact aligned tables and add a local preview command.
 
 - Added optional topic-only Telegram notifications for the latest local Tracker result. Verified delivery through the Telegram API.
 

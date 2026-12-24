@@ -101,3 +101,5 @@ touch ~/.config/lcc/speedtest.enabled
 Remove that marker to disable reports. This setting does not start Docker or run a test. The bot checks the local Tracker legacy endpoint at most once every 55 seconds between long polls. The first check sends the latest result. Later checks send a changed result ID and timestamp only to the bound Speedtest topic. Reports include local time, download, upload and ping, or a failure notice. This endpoint lacks jitter and packet loss.
 
 Only the newest result is available. Tests between checks can be missed during downtime. If delivery fails, the latest result is retried on a later check. A crash or lost acknowledgement during delivery can cause a duplicate. The last acknowledged result is recorded in ~/.config/lcc/speedtest.last. Use one paired bot per configuration directory.
+
+Speed reports use a compact Telegram table with aligned values and a manual or scheduled label when available. Run `python3 -I -B lcc.py preview-speedtest` to resend the latest result to the bound topic without starting a measurement or changing delivery state.

@@ -33,6 +33,7 @@ class Notifications(unittest.TestCase):
         self.assertEqual(self.api.call.call_count, 2)
         params = self.api.call.call_args.kwargs
         self.assertEqual((params["chat_id"], params["message_thread_id"]), (42, 11))
+        self.assertEqual(params["parse_mode"], "HTML")
         self.assertIn("100,25 Mb/s", params["text"])
         self.assertNotIn("PRIVATE", params["text"])
 
@@ -60,3 +61,13 @@ class Notifications(unittest.TestCase):
         self.api.call.side_effect = [self.api.call.return_value, OSError()]
         SpeedReports(self.reports).poll()
         self.assertFalse((self.directory / "speedtest.last").exists())
+
+    def test_mobile_table(self):
+        for scheduled, label in [(True, "automatyczny"), (False, "ręczny")]:
+            text = render(dict(ROW, scheduled=scheduled))[1]
+            self.assertIn(label, text)
+            rows = text.split("<pre>")[1].split("</pre>")[0].splitlines()
+            self.assertEqual(len(rows), 3)
+            self.assertEqual(len({line.index(",") for line in rows}), 1)
+            self.assertLessEqual(max(map(len, rows)), 24)
+        self.assertNotIn("<pre>", render(dict(ROW, failed=True))[1])
