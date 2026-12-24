@@ -7,11 +7,13 @@ import re
 import secrets
 import sys
 import time
+import warnings
 from urllib.request import urlopen
 
 # Isolated mode (-I) excludes the script directory from imports.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from topics import Reports, send
+from speed_reports import SpeedReports
 
 CONFIG = Path.home() / ".config/lcc/.env"
 VERSION = "0.2.0"
@@ -43,16 +45,37 @@ def private_sender(message):
         return uid
 
 
-def updates(api):
+def pairing_clock():
+    # Linux boot time includes time spent suspended.
+    if hasattr(time, "CLOCK_BOOTTIME"):
+        return time.clock_gettime(time.CLOCK_BOOTTIME)
+    return time.monotonic()
+
+
+def updates(api, deadline=None, idle=None):
+    def remaining():
+        if deadline is None:
+            return float("inf")
+        seconds = deadline - pairing_clock()
+        if seconds <= 0:
+            raise SystemExit("Pairing expired. Restart setup.")
+        return seconds
+
     offset = 0
     delay = 2
     while True:
+        if idle is not None:
+            idle()
+        budget = remaining()
+        if budget < 1:
+            time.sleep(budget)
+            continue
         try:
-            batch = api.call("getUpdates", offset=offset, timeout=25,
+            batch = api.call("getUpdates", offset=offset, timeout=int(min(25, budget)),
                              allowed_updates=["message"])
         except (OSError, ValueError):
             print("Telegram unavailable. Retrying in", delay, "seconds.", file=sys.stderr)
-            time.sleep(delay)
+            time.sleep(min(delay, remaining()))
             delay = min(60, delay * 2)
             continue
         delay = 2
@@ -65,7 +88,12 @@ def setup():
     if CONFIG.exists():
         print(f"Configuration already exists at {CONFIG}.")
         return 1
-    token = getpass.getpass("BotFather token (hidden): ").strip()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", getpass.GetPassWarning)
+        try:
+            token = getpass.getpass("BotFather token (hidden): ").strip()
+        except getpass.GetPassWarning:
+            sys.exit("Hidden input unavailable. Use a private terminal.")
     api = Telegram(token)
     name = api.call("getMe")["username"]
     if api.call("getWebhookInfo")["url"]:
@@ -73,9 +101,9 @@ def setup():
         return 1
     code = "/pair " + secrets.token_hex(8)
     print(f"Open https://t.me/{name} and send this private message:\n{code}")
-    deadline = time.monotonic() + 300
-    for message in updates(api):
-        if time.monotonic() >= deadline:
+    deadline = pairing_clock() + 300
+    for message in updates(api, deadline):
+        if pairing_clock() >= deadline:
             sys.exit("Pairing expired. Restart setup.")
         owner = private_sender(message)
         if owner and message.get("text") == code:
@@ -101,7 +129,8 @@ def run():
     api = Telegram(config["BOT_TOKEN"])
     owner = int(config["OWNER_ID"])
     reports = Reports(api, owner, CONFIG.parent)
-    for message in updates(api):
+    notifications = SpeedReports(reports)
+    for message in updates(api, idle=notifications.poll):
         try:
             handle(message, owner, reports)
         except (OSError, ValueError, KeyError):

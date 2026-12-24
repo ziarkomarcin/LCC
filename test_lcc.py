@@ -46,3 +46,33 @@ class BotTests(unittest.TestCase):
                 self.assertIn("OWNER_ID=42", file.read_text())
                 self.assertEqual(file.stat().st_mode & 0o777, 0o600)
                 self.assertEqual(lcc.setup(), 1)
+
+    def test_idle_pairing_expiry(self):
+        api = Mock()
+        api.call.return_value = []
+        with patch("lcc.pairing_clock", side_effect=[98, 100]):
+            with self.assertRaisesRegex(SystemExit, "expired"):
+                next(lcc.updates(api, deadline=100))
+        self.assertEqual(api.call.call_args.kwargs["timeout"], 2)
+
+    def test_pairing_retry_budget(self):
+        api = Mock()
+        api.call.side_effect = OSError()
+        with (patch("lcc.pairing_clock", side_effect=[98, 99, 100]),
+              patch("lcc.time.sleep") as sleep):
+            with self.assertRaisesRegex(SystemExit, "expired"):
+                next(lcc.updates(api, deadline=100))
+        sleep.assert_called_once_with(1)
+
+    def test_no_visible_token_fallback(self):
+        import warnings
+
+        def unsafe_prompt(prompt):
+            warnings.warn("Cannot hide input", lcc.getpass.GetPassWarning)
+            self.fail("Input must stop before reading the token")
+
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch.object(lcc, "CONFIG", Path(tmp) / ".env"),
+              patch("lcc.getpass.getpass", unsafe_prompt)):
+            with self.assertRaisesRegex(SystemExit, "Hidden input"):
+                lcc.setup()

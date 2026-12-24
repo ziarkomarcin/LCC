@@ -1,0 +1,62 @@
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+from speed_reports import SpeedReports, render
+from topics import Reports
+
+ROW = dict(id=17, created_at="2025-01-01T14:00:00+00:00", failed=False,
+           download=100.25, upload=22, ping=5, server_name="PRIVATE")
+
+
+class Notifications(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.directory = Path(tmp.name)
+        self.api = Mock()
+        self.api.call.return_value = {"id": 7, "has_topics_enabled": True}
+        self.reports = Reports(self.api, 42, self.directory)
+        self.flag = self.directory / "speedtest.enabled"
+
+    @patch("speed_reports.latest", return_value=ROW)
+    def test_opt_in_and_restart(self, latest):
+        SpeedReports(self.reports).poll()
+        latest.assert_not_called()
+        self.flag.touch()
+        self.reports.load()
+        self.reports.bind("speedtest", 11)
+        self.api.reset_mock()
+        SpeedReports(self.reports).poll()
+        SpeedReports(self.reports).poll()
+        self.assertEqual(self.api.call.call_count, 2)
+        params = self.api.call.call_args.kwargs
+        self.assertEqual((params["chat_id"], params["message_thread_id"]), (42, 11))
+        self.assertIn("100,25 Mb/s", params["text"])
+        self.assertNotIn("PRIVATE", params["text"])
+
+    @patch("speed_reports.latest", return_value=ROW)
+    def test_missing_topic_and_throttle(self, latest):
+        self.flag.touch()
+        worker = SpeedReports(self.reports)
+        worker.poll()
+        worker.poll()
+        latest.assert_called_once()
+        self.api.call.assert_called_once_with("getMe")
+        self.assertFalse((self.directory / "speedtest.last").exists())
+
+    def test_invalid_metrics(self):
+        for value in (True, -1, float("nan"), "PRIVATE"):
+            with self.assertRaises(ValueError):
+                render(dict(ROW, ping=value))
+        self.assertIn("nie powiódł", render(dict(ROW, failed=True))[1])
+
+    @patch("speed_reports.latest", return_value=ROW)
+    def test_failed_delivery_retries(self, latest):
+        self.flag.touch()
+        self.reports.load()
+        self.reports.bind("speedtest", 11)
+        self.api.call.side_effect = [self.api.call.return_value, OSError()]
+        SpeedReports(self.reports).poll()
+        self.assertFalse((self.directory / "speedtest.last").exists())

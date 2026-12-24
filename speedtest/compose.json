@@ -1,0 +1,18 @@
+{
+  "services": {
+    "tracker": {
+      "image": "lscr.io/linuxserver/speedtest-tracker:latest",
+      "restart": "no",
+      "ports": ["127.0.0.1:8765:80"],
+      "volumes": ["history:/config"],
+      "environment": {
+        "APP_URL": "http://127.0.0.1:8765",
+        "DB_CONNECTION": "sqlite",
+        "DISPLAY_TIMEZONE": "Europe/Warsaw",
+        "SPEEDTEST_SCHEDULE": ""
+      },
+      "logging": {"options": {"max-size": "5m", "max-file": "2"}}
+    }
+  },
+  "volumes": {"history": {}}
+}

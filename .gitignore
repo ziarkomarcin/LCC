@@ -10,3 +10,9 @@ __pycache__/
 *.sqlite*
 data/
 secrets/
+
+# Local tracker secrets and delivery state
+tracker.env
+speedtest.last
+speedtest.enabled
+topics-*.json
