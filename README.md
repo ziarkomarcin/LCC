@@ -2,9 +2,38 @@
 
 I use the same laptop for gaming and running a small homelab on CachyOS. A scheduled speed test can saturate the connection in the middle of a match. LCC will let me switch those services on and off from Telegram or a local terminal.
 
-**Status** · Planning. No runnable release yet.
+**v0.1.0** · Read-only Telegram bot. It runs independently of Docker and never starts a speed test.
 
-## How it should work
+## Quick start on CachyOS
+
+Use Python 3.10+ and Git. Create a dedicated bot with [@BotFather](https://t.me/BotFather) using `/newbot`. Keep the token private. Run as your normal user.
+
+```bash
+git clone https://github.com/ziarkomarcin/LCC.git "$HOME/LCC"
+cd "$HOME/LCC"
+python3 -I lcc.py setup
+```
+
+Paste the token at the hidden prompt. Open the bot link printed by the terminal, tap Start and send the exact one-time `/pair ...` message privately. Wait for the terminal to confirm pairing. The setup process exits without sending a Telegram reply. Keep the checkout at `~/LCC` for the supplied unit.
+
+```bash
+install -Dm644 "$HOME/LCC/lcc.service" "$HOME/.config/systemd/user/lcc.service"
+systemctl --user daemon-reload
+systemctl --user enable --now lcc.service
+systemctl --user status lcc.service --no-pager
+```
+
+Send `/ping` for a Pong, then `/status` for the bot version and online status. The service starts at user login. The laptop must be awake and connected. To start at boot before login, optionally enable lingering with `loginctl enable-linger "$USER"` (affects all your user services).
+
+## Operations
+
+- Logs: `journalctl --user -u lcc.service -n 30 --no-pager`
+- Stop and disable: `systemctl --user disable --now lcc.service`
+- Offline tests: `python3 -m unittest -v` from the checkout. The sample pairing code in test output is fake.
+- If pairing stalls, check connectivity and make sure no other process polls the same bot. Ctrl+C cancels setup. For a new token, stop the service, remove the old local configuration, repeat setup and restart the service.
+
+## Planned profiles
+
 
 - **Gaming** is the default after boot. The bot stays available while Speedtest Tracker and other optional services stay off.
 - **Homelab** starts the services selected for that profile.
@@ -14,13 +43,13 @@ Both interfaces will use the same controller. Local commands should work even wh
 
 ## First milestones
 
-- [ ] **v0.1.0** · Respond to `/ping` and `/status` in the owner's private Telegram chat. Ignore other users and groups.
+- [x] **v0.1.0** · Respond to `/ping` and `/status` in the owner's private Telegram chat. Ignore other users and groups.
 - [ ] **v0.2.0** · Report uptime, battery and memory usage on demand.
 - [ ] **v0.3.0** · Start and stop Speedtest Tracker from the terminal and Telegram. Verify that it stays off after a reboot.
 - [ ] **v0.4.0** · Add profile switching and Telegram buttons.
 
 ## Security design
 
-The bot will use long polling and run without access to the Docker socket. A separate local controller will accept only predefined actions for explicitly configured services. Telegram messages must never be treated as shell commands.
+The bot uses long polling and makes no Docker calls. A separate local controller will accept only predefined actions for explicitly configured services. Telegram messages must never be treated as shell commands.
 
-Keep bot tokens and account IDs in a local `.env` file. Never include them in commits, screenshots or logs.
+Keep bot tokens and account IDs in `~/.config/lcc/.env` (mode 0600). Never include them in commits, screenshots or logs.
