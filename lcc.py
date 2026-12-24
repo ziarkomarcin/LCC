@@ -1,4 +1,4 @@
-"""LCC 0.1.0 – read-only Telegram bot for a single owner."""
+"""LCC 0.2.0 – read-only Telegram bot for a single owner."""
 import getpass
 import json
 import os
@@ -9,8 +9,12 @@ import sys
 import time
 from urllib.request import urlopen
 
+# Isolated mode (-I) excludes the script directory from imports.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from topics import Reports, send
+
 CONFIG = Path.home() / ".config/lcc/.env"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 
 class Telegram:
@@ -69,7 +73,10 @@ def setup():
         return 1
     code = "/pair " + secrets.token_hex(8)
     print(f"Open https://t.me/{name} and send this private message:\n{code}")
+    deadline = time.monotonic() + 300
     for message in updates(api):
+        if time.monotonic() >= deadline:
+            sys.exit("Pairing expired. Restart setup.")
         owner = private_sender(message)
         if owner and message.get("text") == code:
             CONFIG.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -83,9 +90,9 @@ def reply(message, owner):
     if private_sender(message) != owner:
         return None
     return {
-        "/start": "Legion Control Center\n/ping · /status",
+        "/start": "Legion Control Center\n/ping · /status · /topics · /test_reports",
         "/ping": "🏓 Pong!",
-        "/status": f"🟢 LCC v{VERSION}\nLegion online\nTryb tylko do odczytu",
+        "/status": f"🟢 LCC v{VERSION}\nLegion online\nSterowanie systemem wyłączone",
     }.get(message.get("text"))
 
 
@@ -93,13 +100,25 @@ def run():
     config = dict(line.split("=", 1) for line in CONFIG.read_text().splitlines())
     api = Telegram(config["BOT_TOKEN"])
     owner = int(config["OWNER_ID"])
+    reports = Reports(api, owner, CONFIG.parent)
     for message in updates(api):
-        text = reply(message, owner)
-        if text:
-            try:
-                api.call("sendMessage", chat_id=owner, text=text)
-            except (OSError, ValueError):
-                print("Could not deliver reply.", file=sys.stderr)
+        try:
+            handle(message, owner, reports)
+        except (OSError, ValueError, KeyError):
+            print("Telegram or topic configuration error.", file=sys.stderr)
+
+
+def handle(message, owner, reports):
+    if private_sender(message) != owner:
+        return
+    text = reply(message, owner)
+    if not text:
+        try:
+            text = reports.command(message)
+        except (OSError, ValueError, KeyError):
+            text = "Błąd konfiguracji tematów lub API. Sprawdź /topics i ustawienia bota."
+    if text:
+        send(reports.api, owner, text, message.get("message_thread_id"))
 
 
 if __name__ == "__main__":

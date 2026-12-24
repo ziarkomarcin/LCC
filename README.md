@@ -2,7 +2,7 @@
 
 I use the same laptop for gaming and running a small homelab on CachyOS. A scheduled speed test can saturate the connection in the middle of a match. LCC will let me switch those services on and off from Telegram or a local terminal.
 
-**v0.1.0** · Read-only Telegram bot. It runs independently of Docker and never starts a speed test.
+**v0.2.0 preview** · Private Telegram report topics. It runs independently of Docker and never starts a speed test.
 
 ## Quick start on CachyOS
 
@@ -32,6 +32,18 @@ Send `/ping` for a Pong, then `/status` for the bot version and online status. T
 - Offline tests: `python3 -m unittest -v` from the checkout. The sample pairing code in test output is fake.
 - If pairing stalls, check connectivity and make sure no other process polls the same bot. Ctrl+C cancels setup. For a new token, stop the service, remove the old local configuration, repeat setup and restart the service.
 
+## Private report topics
+
+Enable Topics for your dedicated bot in @BotFather. In your private chat with the paired bot:
+
+1. Send `/topics` once. LCC creates Speedtest, Hardware and Alerts and stores each returned ID locally in `~/.config/lcc/topics-<bot>-<owner>.json`. Keep that file across upgrades to reuse existing topics.
+2. Send `/test_reports`. Expect one labeled test in each topic and a delivery summary in the original conversation. No measurement runs.
+3. To replace a deleted destination, open a new topic and send e.g. `/bind speedtest`. Available keys are `speedtest`, `hardware` and `alerts`. One topic can only serve one key.
+
+Topic commands expire after two minutes. If a creation request times out, check Telegram before retrying. Bind any created but unsaved topic first to avoid duplicates. Reports never fall back to the main conversation. Ordinary replies follow the incoming thread.
+
+This preview does not install Docker, change system startup, or collect metrics. Only the LCC user service needs to run for commands. Check Docker service and socket autostart separately on the host.
+
 ## Planned profiles
 
 
@@ -44,9 +56,9 @@ Both interfaces will use the same controller. Local commands should work even wh
 ## First milestones
 
 - [x] **v0.1.0** · Respond to `/ping` and `/status` in the owner's private Telegram chat. Ignore other users and groups.
-- [ ] **v0.2.0** · Report uptime, battery and memory usage on demand.
-- [ ] **v0.3.0** · Start and stop Speedtest Tracker from the terminal and Telegram. Verify that it stays off after a reboot.
-- [ ] **v0.4.0** · Add profile switching and Telegram buttons.
+- [x] **v0.2.0 preview** · Route test reports to private topics. Live Telegram validation pending.
+- [ ] Add service isolation and an interactive menu.
+- [ ] Control Docker on demand, then add Speedtest Tracker and hardware reports.
 
 ## Security design
 
