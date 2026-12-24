@@ -3,6 +3,8 @@
 Entries describe repository history. Version headings do not imply published GitHub releases.
 
 ## Unreleased
+
+- Documented the verified local Tracker to private Telegram workflow, session commands and pending live checks.
 - Format Telegram speed reports as compact aligned tables and add a local preview command.
 
 - Added optional topic-only Telegram notifications for the latest local Tracker result. Verified delivery through the Telegram API.
@@ -20,7 +22,7 @@ Entries describe repository history. Version headings do not imply published Git
 
 - Added /topics, /test_reports and /bind for Speedtest, Hardware and Alerts.
 - Persisted distinct thread IDs per bot and owner. Routed replies to the incoming thread and limited the age of topic commands.
-- Added seven offline topic tests. Live delivery remains unverified. The status command displays 0.2.0 without a preview suffix.
+- Added seven offline topic tests. Live delivery was pending at this revision. The status command displays 0.2.0 without a preview suffix.
 
 ## 0.1.0 baseline · 2026-12-24 · c8d1e00
 

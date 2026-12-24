@@ -4,31 +4,31 @@ I use the same laptop for gaming and running a small homelab on CachyOS. A sched
 
 **v0.2.0 preview** · Private Telegram report topics. It runs independently of Docker and never starts a speed test.
 
+[Operating workflow and diagram](docs/workflow.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+
 ## Quick start on CachyOS
 
 Use Python 3.10+ and Git. Create a dedicated bot with [@BotFather](https://t.me/BotFather) using `/newbot`. Keep the token private. Run as your normal user.
 
 ```bash
-git clone --branch feature/private-topics https://github.com/ziarkomarcin/LCC.git "$HOME/LCC"
+git clone https://github.com/ziarkomarcin/LCC.git "$HOME/LCC"
 cd "$HOME/LCC"
 python3 -I lcc.py setup
 ```
 
-Setup stops if input cannot be hidden. Paste the token at the hidden prompt. Complete pairing within five minutes of code generation, including suspend time on Linux. Open the bot link printed by the terminal, tap Start and send the exact one-time `/pair ...` message privately. Wait for the terminal to confirm pairing. The setup process exits without sending a Telegram reply. Keep the checkout at `~/LCC` for the supplied unit.
+Setup stops if input cannot be hidden. Paste the token at the hidden prompt. Complete pairing within five minutes of code generation, including suspend time on Linux. Open the bot link printed by the terminal, tap Start and send the exact one-time `/pair ...` message privately. Wait for the terminal to confirm pairing. The setup process exits without sending a Telegram reply.
 
-```bash
-install -Dm644 "$HOME/LCC/lcc.service" "$HOME/.config/systemd/user/lcc.service"
-systemctl --user daemon-reload
-systemctl --user enable --now lcc.service
-systemctl --user status lcc.service --no-pager
+Start the bot in the foreground. Leave this terminal open and use a second terminal for Tracker. For a temporary user unit, follow the [session instructions](docs/workflow.md#start-a-session-after-login) instead.
+
+```fish
+python3 -I -B lcc.py
 ```
 
-Send `/ping` for a Pong, then `/status` for the bot version and online status. The service starts at user login. The laptop must be awake and connected. To start at boot before login, optionally enable lingering with `loginctl enable-linger "$USER"` (affects all your user services).
+Send /ping and /status in the paired private chat. The laptop must be awake and connected.
 
 ## Operations
 
-- Logs: `journalctl --user -u lcc.service -n 30 --no-pager`
-- Stop and disable: `systemctl --user disable --now lcc.service`
+- Stop the foreground bot with Ctrl+C. For the temporary unit use `systemctl --user stop lcc-preview.service`.
 - Offline tests: `python3 -m unittest -v` from the checkout. The sample pairing code in test output is fake.
 - If pairing stalls, check connectivity and make sure no other process polls the same bot. Ctrl+C cancels setup. For a new token, stop the service, remove the old local configuration, repeat setup and restart the service.
 
@@ -42,7 +42,7 @@ Enable Topics for your dedicated bot in @BotFather. In your private chat with th
 
 Topic commands expire after two minutes. If a creation request times out, check Telegram before retrying. Bind any created but unsaved topic first to avoid duplicates. Reports never fall back to the main conversation. Ordinary replies follow the incoming thread.
 
-The bot does not install Docker or change system startup. Local result reporting is opt-in. Only the LCC user service needs to run for commands. Check Docker service and socket autostart separately on the host.
+The bot does not install Docker or change system startup. Local result reporting is opt-in. Only the bot process needs to run for commands. Check Docker service and socket autostart separately on the host.
 
 ## Planned profiles
 
@@ -56,9 +56,9 @@ Both interfaces will use the same controller. Local commands should work even wh
 ## First milestones
 
 - [x] **v0.1.0** · Respond to `/ping` and `/status` in the owner's private Telegram chat. Ignore other users and groups.
-- [x] **v0.2.0 preview** · Route test reports to private topics. Owner confirmed live pairing, /ping, /status, topic creation and test delivery. Restart and deleted-topic recovery still need live checks.
+- [x] **v0.2.0 preview** · Route test reports to private topics. Owner confirmed live pairing, /ping, /status, topic creation and test delivery. The bot was restarted successfully. Deleted-topic recovery still needs a live check.
 - [ ] Add service isolation and an interactive menu.
-- [ ] Control Docker on demand, then add Speedtest Tracker and hardware reports.
+- [ ] Add restricted Docker controls and hardware reports.
 
 ## Security design
 
