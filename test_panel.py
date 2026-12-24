@@ -31,9 +31,8 @@ class PanelTests(unittest.TestCase):
 
     def test_menu(self):
         lcc.handle(dict(msg("/menu"), message_thread_id=10), 42, self.reports)
-        kwargs = self.reports.api.call.call_args.kwargs
-        self.assertIn("inline_keyboard", kwargs["reply_markup"])
-        self.assertEqual(kwargs["message_thread_id"], 10)
+        self.reports.center.open.assert_called_once_with()
+        self.reports.api.call.assert_not_called()
 
     @patch("panel.latest", return_value=ROW)
     def test_last(self, latest):

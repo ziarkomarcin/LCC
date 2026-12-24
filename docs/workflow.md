@@ -111,3 +111,9 @@ To revoke access, remove the installed 49-lcc-tracker.rules from /etc/polkit-1/r
 The root-owned lcc-tracker-stop.service has no dependency on Docker, so a shutdown request does not activate a stopped engine. When Docker is running the helper requires a single matching Compose container, expected image reference and restart policy. It addresses that container by full ID. The volume is preserved.
 
 The engine stays up if another container exists (including stopped containers), reverse systemd dependencies are detected, Swarm is enabled, or a connected local API socket is detected. Failed checks abort shutdown. These checks are snapshots. Do not request shutdown during builds or concurrent changes on a shared daemon. Verify the summary in Speedtest. The bot remains active. Removing the controller also requires removing lcc-tracker-stop.service and /usr/local/lib/lcc/stop_tracker.py.
+
+## Persistent Control Center
+
+The first /menu creates a private topic, saves its ID, sends one home message and pins it. State is stored outside Git as ~/.config/lcc/panel-<bot>-<owner>.json with mode 0600. Keep it across upgrades. The bot restores the same message on restart. A manual refresh, completed operation or new result updates the status. Confirmation and interval selection screens stay in place while awaiting input. External changes may require a manual refresh.
+
+Home → Speedtest → Harmonogram → Wstecz returns to Speedtest. Menu główne cancels pending confirmations. The latest result button delivers a report only to Speedtest. If an edit fails the bot does not send a replacement elsewhere. If the panel is unpinned, pin the same message manually. Deleted topics and messages require manual recovery.

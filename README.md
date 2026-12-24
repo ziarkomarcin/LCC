@@ -2,7 +2,7 @@
 
 I use the same laptop for gaming and running a small homelab on CachyOS. A scheduled speed test can saturate the connection in the middle of a match. LCC will let me switch those services on and off from Telegram or a local terminal.
 
-**v0.3.0 preview** · A private Telegram panel for Speedtest Tracker, optional 30 or 60 minute schedules and on-demand service controls.
+**v0.3.1 preview** · A private Telegram panel for Speedtest Tracker, optional 30 or 60 minute schedules and on-demand service controls.
 
 [Operating workflow and diagram](docs/workflow.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -112,7 +112,9 @@ Speed reports use regular Telegram text with bilingual labels, a separate server
 
 ## Telegram panel and session schedules
 
-Send /menu or /start in the paired private chat. Choose Harmonogram and press 30 min or 60 min within two minutes. The first request goes to Tracker immediately. Subsequent requests follow the selected interval from activation, independently of clock boundaries. Reports and the schedule view show the next planned time in Europe/Warsaw. Stop the LCC cycle before gaming. Stopping leaves any running measurement and the dashboard alone.
+Send /menu or /start in the paired private chat. The first request creates a dedicated Control Center topic and pins one message. Subsequent requests reset that message to the home view. Open the topic to see it. Navigation, refresh and service confirmations edit the same message. Buttons in old menus are ignored. Service and speed reports continue to use Speedtest. Login summaries go to General.
+
+Choose Harmonogram and press 30 min or 60 min within two minutes. The first request goes to Tracker immediately. Subsequent requests follow the selected interval from activation, independently of clock boundaries. Reports and the schedule view show the next planned time in Europe/Warsaw. Stop the LCC cycle before gaming. Stopping leaves any running measurement and the dashboard alone.
 
 The Tracker must already run in manual mode. For a new installation create a Tracker API token with only speedtests:run and store it as a single line in ~/.config/lcc/speedtest.token (owner only, mode 0600). Never paste it into Telegram. The local Docker CLI's fixed clock schedule is a separate alternative. Do not mix the two schedulers.
 
@@ -124,6 +126,6 @@ After installing the [system controller](docs/workflow.md#on-demand-startup), op
 
 ## Stop services from Telegram
 
-Choose **Wyłącz usługi** in /menu and confirm within 60 seconds. This cancels the LCC timer, stops the identified Tracker container and checks whether Docker can be stopped. An active measurement may be interrupted. The result appears in Speedtest. The bot, containerd and unrelated containers are left alone. Check **Status usług** for live engine, socket and panel status.
+Choose **Wyłącz usługi** in /menu and confirm within 60 seconds. This cancels the LCC timer, stops the identified Tracker container and checks whether Docker can be stopped. An active measurement may be interrupted. The result appears in Speedtest. The bot, containerd and unrelated containers are left alone. Use **Odśwież status** for live engine, socket and panel status.
 
-Use **Speedtest → Wyłącz tylko cykl** to leave the dashboard running. **Ustawienia** opens interval selection. The controller installation requires an update when upgrading from the start-only version.
+Use **Speedtest → Wyłącz cykl** to leave the dashboard running. **Harmonogram** opens interval selection. The controller installation requires an update when upgrading from the start-only version.

@@ -1,20 +1,9 @@
 """Tracker controls for the paired owner."""
 from http.client import HTTPException
 from intervals import timer
-from tracker_control import starter, stopper, docker_status
-from service_status import stopped, tracker_status
+from tracker_control import starter, stopper
+from service_status import stopped
 from speed_reports import latest, schedule, deliver
-
-
-def menu(api, owner, thread=None):
-    target = {} if thread is None else {"message_thread_id": thread}
-    buttons = [[{"text": "🟢 Włącz usługi", "callback_data": "tracker:open"},
-                {"text": "🔴 Wyłącz usługi", "callback_data": "off:open"}],
-               [{"text": "🌐 Speedtest", "callback_data": "lcc:speed"}],
-               [{"text": "📊 Status usług", "callback_data": "lcc:services"},
-                {"text": "⚙️ Ustawienia", "callback_data": "lcc:time"}]]
-    api.call("sendMessage", chat_id=owner, text="Legion Control Center · Panel",
-             reply_markup={"inline_keyboard": buttons}, **target)
 
 
 def callback(query, owner, reports):
@@ -26,6 +15,17 @@ def callback(query, owner, reports):
     action = query.get("data")
     if not isinstance(action, str) or not query.get("id"):
         return
+    center = reports.center
+    if not center.matches(query["message"]):
+        reports.api.call("answerCallbackQuery", callback_query_id=query["id"],
+                         text="Otwórz przypięty panel w Control Center.")
+        return
+    if not action.startswith("run:"):
+        timer.nonce = None
+    if not action.startswith("tracker:go:"):
+        starter.pending = None
+    if not action.startswith("off:go:"):
+        stopper.pending = None
     if action == "tracker:open" or action.startswith("tracker:go:"):
         stopper.pending = None
         starter.handle(query, owner, reports)
@@ -35,27 +35,10 @@ def callback(query, owner, reports):
         stopper.handle(query, owner, reports)
         return
     text = "LCC działa."
-    if action == "lcc:services":
-        text = "🟢 LCC działa\n" + docker_status() + "\n" + tracker_status(reports.directory) + "\n" + schedule(reports.directory)
-        text = text[:195]
-    elif action == "lcc:speed":
-        thread = query["message"].get("message_thread_id")
-        target = {} if thread is None else {"message_thread_id": thread}
-        buttons = [[{"text": "📊 Ostatni wynik", "callback_data": "lcc:last"}],
-                   [{"text": "🕒 Harmonogram", "callback_data": "lcc:time"}],
-                   [{"text": "⏸ Wyłącz tylko cykl", "callback_data": "lcc:stop"}]]
+    if action in ("lcc:home", "lcc:speed", "lcc:time"):
         reports.api.call("answerCallbackQuery", callback_query_id=query["id"])
-        reports.api.call("sendMessage", chat_id=owner, **target, text="🌐 Speedtest",
-                         reply_markup={"inline_keyboard": buttons})
+        center.show(action.split(":")[1])
         return
-    elif action == "lcc:time":
-        thread = query["message"].get("message_thread_id")
-        target = {} if thread is None else {"message_thread_id": thread}
-        reports.api.call("sendMessage", chat_id=owner, **target,
-                         text=schedule(reports.directory) + "\n\nWybierz odstęp. Pierwszy test ruszy od razu. Przyciski startu są ważne 2 min.",
-                         reply_markup={"inline_keyboard": [timer.options(),
-                                       [{"text": "⏸ Wyłącz cykl LCC", "callback_data": "lcc:stop"}]]})
-        text = "Wybierz odstęp w wiadomości."
     elif action.startswith("run:") or action == "lcc:stop":
         text = timer.control(action, reports.directory)
         if action == "lcc:stop" and not stopped(reports):
@@ -73,3 +56,5 @@ def callback(query, owner, reports):
     elif action != "lcc:status":
         return
     reports.api.call("answerCallbackQuery", callback_query_id=query["id"], text=text, show_alert=True)
+    if action.startswith("run:") or action == "lcc:stop":
+        center.show("speed")

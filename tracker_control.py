@@ -45,13 +45,12 @@ class TrackerStart:
             nonce = secrets.token_hex(12)
             self.pending = (nonce, now)
             answer("Potwierdź w ciągu minuty.")
-            thread = query["message"].get("message_thread_id")
-            target = {} if thread is None else {"message_thread_id": thread}
-            api.call("sendMessage", chat_id=owner, **target,
-                     text=("Zatrzymać cykl i Tracker? Trwający pomiar może zostać przerwany. Docker zostanie wyłączony, jeśli jest wolny."
-                           if self.shutdown else "Uruchomić Docker i panel Speedtest Tracker? Docker może wznowić inne kontenery zgodnie z ich ustawieniami."),
-                     reply_markup={"inline_keyboard": [[{"text": "🔴 Potwierdź wyłączenie" if self.shutdown else "▶ Uruchom bez pomiaru",
-                                                          "callback_data": self.prefix + ":go:" + nonce}]]})
+            text = ("Zatrzymać cykl i Tracker? Trwający pomiar może zostać przerwany. Docker zostanie wyłączony, jeśli jest wolny."
+                    if self.shutdown else "Uruchomić Docker i Tracker? Docker może wznowić inne kontenery zgodnie z ich ustawieniami.")
+            label = "🔴 Potwierdź wyłączenie" if self.shutdown else "▶ Uruchom bez pomiaru"
+            reports.center.edit("confirm", text + "\n\nPotwierdzenie ważne 60 s.",
+                                [[{"text": label, "callback_data": self.prefix + ":go:" + nonce}],
+                                 [{"text": "⬅️ Anuluj", "callback_data": "lcc:home"}]])
             return
         if not self.pending or action != self.prefix + ":go:" + self.pending[0] or not 0 <= now - self.pending[1] < 60:
             answer("Potwierdzenie wygasło. Użyj /menu.")
@@ -83,7 +82,10 @@ class TrackerStart:
             text = ("⏸ Cykl LCC wyłączony.\n" + ("⚪ Tracker wyłączony." if success else
                     "⚠️ Nie potwierdzono wyłączenia Trackera.") + "\n" + docker_status()
                     + "\n🟢 Bot LCC działa.")
-        reports.report("speedtest", text)
+        try:
+            reports.report("speedtest", text)
+        finally:
+            reports.center.show("home")
 
 
 starter = TrackerStart()

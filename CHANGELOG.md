@@ -2,6 +2,11 @@
 
 Entries describe repository history. Version headings do not imply published GitHub releases.
 
+## 0.3.1-preview · Unreleased
+
+- Pin one persistent Control Center message and edit it for navigation, status and service confirmations.
+- Reject buttons outside the stored message and reserve the panel topic for controls.
+
 ## 0.3.0-preview · 2026-12-24
 
 - Added a service menu, read-only status and confirmed Tracker shutdown with shared Docker checks.

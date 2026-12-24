@@ -13,7 +13,7 @@ def msg(text="/ping", uid=42, kind="private"):
 class BotTests(unittest.TestCase):
     def test_owner(self):
         self.assertIn("Pong", lcc.reply(msg(), 42))
-        self.assertIn("0.3.0-preview", lcc.reply(msg("/status"), 42))
+        self.assertIn("0.3.1-preview", lcc.reply(msg("/status"), 42))
 
     def test_ignore(self):
         for m in [msg(uid=43), msg(kind="group"), msg(kind="supergroup"),

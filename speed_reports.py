@@ -117,6 +117,7 @@ class SpeedReports:
             with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as f:
                 f.write(key)
             os.replace(f.name, path)
+            return True
         except (OSError, HTTPException, ValueError, TypeError, KeyError, AttributeError,
                 OverflowError, RecursionError):
             # Retry later without disclosing API responses or changing destinations.

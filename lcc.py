@@ -1,4 +1,4 @@
-"""LCC 0.3.0-preview – single-owner Telegram control panel."""
+"""LCC 0.3.1-preview – single-owner Telegram control panel."""
 import getpass
 import json
 import os
@@ -15,17 +15,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from topics import Reports, send
 from speed_reports import SpeedReports, latest, deliver
 import panel
+from control_center import ControlCenter
 from intervals import timer
 from service_status import BootNotice
 
 CONFIG = Path.home() / ".config/lcc/.env"
-VERSION = "0.3.0-preview"
+VERSION = "0.3.1-preview"
 
 
 class Telegram:
     def __init__(self, token):
         if not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+", token):
             raise ValueError("Invalid token format")
+        self.bot_id = int(token.split(":")[0])
         self.base = f"https://api.telegram.org/bot{token}/"
 
     def call(self, method, **params):
@@ -137,8 +139,10 @@ def run(preview=False):
     api = Telegram(config["BOT_TOKEN"])
     owner = int(config["OWNER_ID"])
     reports = Reports(api, owner, CONFIG.parent)
+    reports.center = ControlCenter(reports)
+    reports.center.restore()
     if preview == "menu":
-        panel.menu(api, owner)
+        reports.center.open()
         return
     if preview:
         row = latest()
@@ -149,10 +153,21 @@ def run(preview=False):
     notifications = SpeedReports(reports)
     notice = BootNotice(reports) if os.getenv("LCC_BOOT_NOTICE") == "1" else None
 
+    refresh = bool(reports.center.message)
+
     def poll():
+        nonlocal refresh
         if notice:
             notice.poll()
-        notifications.poll()
+        previous = (timer.period, timer.due)
+        changed = notifications.poll()
+        if refresh or changed or previous != (timer.period, timer.due):
+            refresh = False
+            if reports.center.message and reports.center.view in ("home", "speed"):
+                try:
+                    reports.center.show(reports.center.view)
+                except (OSError, ValueError, KeyError):
+                    pass
 
     for message in updates(api, idle=poll):
         try:
@@ -168,7 +183,9 @@ def handle(message, owner, reports):
     if private_sender(message) != owner:
         return
     if message.get("text") in ("/menu", "/start"):
-        panel.menu(reports.api, owner, message.get("message_thread_id"))
+        timer.nonce = None
+        panel.starter.pending = panel.stopper.pending = None
+        reports.center.open()
         return
     text = reply(message, owner)
     if not text:

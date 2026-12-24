@@ -22,3 +22,5 @@ speedtest.token
 .token.*
 
 startup.last
+
+panel-*.json
