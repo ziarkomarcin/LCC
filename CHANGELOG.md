@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Added confirmed shutdown for Open WebUI and Open Terminal, with cancellation of pending browser launches.
+- Open the local Open WebUI page in Firefox after confirmed AI Workspace startup and readiness.
+
+- Added pinned AI Workspace status, local health checks, confirmed start and a credential-free OpenAI endpoint probe.
+
 Entries describe repository history. Version headings do not imply published GitHub releases.
 
 ## 0.3.1-preview · Unreleased

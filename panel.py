@@ -1,6 +1,7 @@
 """Tracker controls for the paired owner."""
 from http.client import HTTPException
 from intervals import timer
+from workspace import workspace
 from tracker_control import starter, stopper
 from service_status import stopped
 from speed_reports import latest, schedule, deliver
@@ -16,6 +17,8 @@ def callback(query, owner, reports):
     if not isinstance(action, str) or not query.get("id"):
         return
     center = reports.center
+    if action.startswith("ai:") and reports.ai.matches(query["message"]):
+        center = reports.ai
     if not center.matches(query["message"]):
         reports.api.call("answerCallbackQuery", callback_query_id=query["id"],
                          text="Otwórz przypięty panel w Control Center.")
@@ -26,6 +29,27 @@ def callback(query, owner, reports):
         starter.pending = None
     if not action.startswith("off:go:"):
         stopper.pending = None
+    if action.startswith("ai:"):
+        if action not in ("ai:start", "ai:stop", "ai:show", "ai:refresh", "ai:api") and not action.startswith(("ai:go:", "ai:off:")):
+            return
+        text = ""
+        if action.startswith("ai:go:"):
+            text = workspace.start(action)
+        elif action.startswith("ai:off:"):
+            text = workspace.stop(action)
+        else:
+            workspace.pending = None
+        reports.api.call("answerCallbackQuery", callback_query_id=query["id"], text=text or "AI Workspace")
+        if action == "ai:api":
+            workspace.refresh_api()
+        confirm = action if action in ("ai:start", "ai:stop") else None
+        center.ai_view(confirm=confirm)
+        if center is reports.center and reports.ai.message and not confirm:
+            reports.ai.show("ai")
+        elif center is reports.ai and reports.center.view == "home":
+            reports.center.show("home")
+        return
+    workspace.pending = None
     if action == "tracker:open" or action.startswith("tracker:go:"):
         stopper.pending = None
         starter.handle(query, owner, reports)

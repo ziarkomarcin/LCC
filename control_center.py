@@ -5,6 +5,7 @@ import os
 import tempfile
 
 from intervals import timer
+from workspace import workspace, local_status
 from service_status import tracker_status
 from speed_reports import schedule
 from tracker_control import docker_status
@@ -19,11 +20,15 @@ BACK = button("⬅️ Wstecz", "lcc:speed")
 
 
 class ControlCenter:
+    slug = "panel"
+    title = "🎛 Control Center"
+    slot = "panel_thread"
+
     def __init__(self, reports):
         self.reports = reports
         self.api = reports.api
         self.owner = reports.owner
-        self.path = reports.directory / f"panel-{self.api.bot_id}-{self.owner}.json"
+        self.path = reports.directory / f"{self.slug}-{self.api.bot_id}-{self.owner}.json"
         self.thread = self.message = None
         self.view = "home"
 
@@ -40,7 +45,7 @@ class ControlCenter:
                 message is not None and (type(message) is not int or message <= 0)):
             raise ValueError("Invalid panel state")
         self.thread, self.message = thread, message
-        self.reports.panel_thread = thread
+        setattr(self.reports, self.slot, thread)
         return True
 
     def matches(self, message):
@@ -51,11 +56,12 @@ class ControlCenter:
         if not self.reports.load():
             raise ValueError("Topics disabled")
         if not self.restore():
-            result = self.api.call("createForumTopic", chat_id=self.owner, name="🎛 Control Center")
+            result = self.api.call("createForumTopic", chat_id=self.owner, name=self.title)
             thread = result["message_thread_id"]
             if type(thread) is not int or thread <= 0 or thread in self.reports.ids.values():
                 raise ValueError("Invalid panel topic")
-            self.thread = self.reports.panel_thread = thread
+            self.thread = thread
+            setattr(self.reports, self.slot, thread)
             self.save()
         if self.thread in self.reports.ids.values():
             raise ValueError("Panel is reserved")
@@ -81,6 +87,9 @@ class ControlCenter:
     def show(self, view):
         directory = self.reports.directory
         plan = schedule(directory)
+        if view == "ai":
+            self.ai_view()
+            return
         if view == "time":
             text = "🕒 <b>Harmonogram</b>\n\n" + plan + "\n\nPierwszy pomiar ruszy od razu. Wybór jest ważny 2 min."
             rows = [timer.options(), [button("⏸ Wyłącz cykl", "lcc:stop")], [BACK, HOME]]
@@ -91,8 +100,41 @@ class ControlCenter:
                     [button("🔄 Odśwież", "lcc:speed"), HOME]]
         else:
             text = ("🎛 <b>Legion Control Center</b>\n\n🟢 Bot LCC · działa\n" + docker_status()
-                    + "\n" + tracker_status(directory) + "\n\n" + plan)
-            rows = [[button("🟢 Włącz usługi", "tracker:open"), button("🔴 Wyłącz usługi", "off:open")],
+                    + "\n" + tracker_status(directory) + "\n\n" + plan
+                    + "\n\n" + local_status())
+            rows = [[button("🟢 Włącz Tracker", "tracker:open"), button("🔴 Wyłącz Tracker", "off:open")],
                     [button("🌐 Speedtest", "lcc:speed"), button("🕒 Harmonogram", "lcc:time")],
-                    [button("🔄 Odśwież status", "lcc:home")]]
+                    [button("🤖 AI Workspace", "ai:show"), button("🔄 Odśwież", "lcc:home")]]
         self.edit(view, text + datetime.now().strftime("\n\nAktualizacja · %H:%M:%S"), rows)
+
+    def ai_view(self, confirm=None):
+        status = local_status()
+        text = ("🤖 <b>Legion AI Workspace</b>\n\n" + status + "\n\n" + workspace.api_state
+                + "\nDostęp konta i limit API nie są sprawdzane.")
+        if confirm == "ai:stop":
+            text += ("\n\n⚠️ <b>Wyłączyć Open WebUI i Open Terminal?</b>\n"
+                     "Bieżące sesje i zadania mogą zostać przerwane. Zapisz pracę przed wyłączeniem. "
+                     "Potwierdzenie jest ważne 60 s.")
+            rows = [[button("⏹ Potwierdź wyłączenie", workspace.confirm(stop=True))],
+                    [button("Anuluj", "ai:show")]]
+        elif confirm == "ai:start":
+            text += "\n\nUruchomić AI Workspace i otworzyć Open WebUI w Firefoksie na laptopie? Potwierdź w ciągu minuty."
+            rows = [[button("▶ Potwierdź start", workspace.confirm()), button("Anuluj", "ai:show")]]
+        else:
+            rows = [[button("▶ Włącz AI Workspace", "ai:start")],
+                    [button("⏹ Wyłącz AI Workspace", "ai:stop")],
+                    [button("🔄 Odśwież", "ai:refresh"), button("🌐 Sprawdź API", "ai:api")]]
+        if self.slot == "panel_thread":
+            rows.append([HOME])
+        self.edit("ai-confirm" if confirm else "ai", text + datetime.now().strftime("\n\nAktualizacja · %H:%M:%S"), rows)
+        if self.slot == "ai_thread":
+            workspace.local = status
+
+
+class WorkspaceCenter(ControlCenter):
+    slug = "ai-panel"
+    title = "🤖 AI Workspace"
+    slot = "ai_thread"
+
+    def show(self, view):
+        self.ai_view()

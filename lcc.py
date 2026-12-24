@@ -15,7 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from topics import Reports, send
 from speed_reports import SpeedReports, latest, deliver
 import panel
-from control_center import ControlCenter
+from control_center import ControlCenter, WorkspaceCenter
+from workspace import workspace, local_status
 from intervals import timer
 from service_status import BootNotice
 
@@ -141,6 +142,13 @@ def run(preview=False):
     reports = Reports(api, owner, CONFIG.parent)
     reports.center = ControlCenter(reports)
     reports.center.restore()
+    reports.ai = WorkspaceCenter(reports)
+    reports.ai.restore()
+    if preview == "workspace":
+        workspace.refresh_api()
+        reports.ai.open()
+        reports.center.open()
+        return
     if preview == "menu":
         reports.center.open()
         return
@@ -150,6 +158,8 @@ def run(preview=False):
             sys.exit("No tracker result available.")
         deliver(reports, row)
         return
+    if reports.ai.message:
+        workspace.refresh_api()
     notifications = SpeedReports(reports)
     notice = BootNotice(reports) if os.getenv("LCC_BOOT_NOTICE") == "1" else None
 
@@ -159,6 +169,15 @@ def run(preview=False):
         nonlocal refresh
         if notice:
             notice.poll()
+        if reports.ai.message and time.monotonic() >= workspace.next_check:
+            workspace.next_check = time.monotonic() + 60
+            if reports.ai.view != "ai-confirm" and local_status() != workspace.local:
+                try:
+                    reports.ai.show("ai")
+                    if reports.center.view in ("home", "ai"):
+                        reports.center.show(reports.center.view)
+                except (OSError, ValueError, KeyError):
+                    pass
         previous = (timer.period, timer.due)
         changed = notifications.poll()
         if refresh or changed or previous != (timer.period, timer.due):
@@ -201,12 +220,14 @@ if __name__ == "__main__":
     try:
         if sys.argv[1:] == ["setup"]:
             sys.exit(setup())
+        if sys.argv[1:] == ["workspace"]:
+            sys.exit(run(preview="workspace"))
         if sys.argv[1:] == ["menu"]:
             sys.exit(run(preview="menu"))
         if sys.argv[1:] == ["preview-speedtest"]:
             sys.exit(run(preview=True))
         if sys.argv[1:]:
-            sys.exit("Usage: python3 lcc.py [setup|preview-speedtest|menu]")
+            sys.exit("Usage: python3 lcc.py [setup|preview-speedtest|menu|workspace]")
         run()
     except KeyboardInterrupt:
         sys.exit(0)

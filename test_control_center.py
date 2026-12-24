@@ -20,7 +20,7 @@ class CenterTests(unittest.TestCase):
         }.get(method, True)
         self.reports = Reports(self.api, 42, tmp.name)
         self.center = self.reports.center = ControlCenter(self.reports)
-        for name in ("tracker_status", "docker_status"):
+        for name in ("tracker_status", "docker_status", "local_status"):
             mock = patch("control_center." + name, return_value="OK")
             mock.start()
             self.addCleanup(mock.stop)

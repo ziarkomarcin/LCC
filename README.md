@@ -122,10 +122,18 @@ Selecting the same active interval is idempotent. Allow 90 seconds after a reque
 
 ## Optional on-demand startup
 
-After installing the [system controller](docs/workflow.md#on-demand-startup), open /menu, select Włącz usługi and confirm within one minute. Wait for readiness in Speedtest before selecting a schedule. Starting the panel does not request a test. Stopping a measurement cycle leaves the dashboard and Docker running.
+After installing the [system controller](docs/workflow.md#on-demand-startup), open /menu, select Włącz Tracker and confirm within one minute. Wait for readiness in Speedtest before selecting a schedule. Starting the panel does not request a test. Stopping a measurement cycle leaves the dashboard and Docker running.
 
 ## Stop services from Telegram
 
-Choose **Wyłącz usługi** in /menu and confirm within 60 seconds. This cancels the LCC timer, stops the identified Tracker container and checks whether Docker can be stopped. An active measurement may be interrupted. The result appears in Speedtest. The bot, containerd and unrelated containers are left alone. Use **Odśwież status** for live engine, socket and panel status.
+Choose **Wyłącz Tracker** in /menu and confirm within 60 seconds. This cancels the LCC timer, stops the identified Tracker container and checks whether Docker can be stopped. An active measurement may be interrupted. The result appears in Speedtest. The bot, containerd and unrelated containers are left alone. Use **Odśwież status** for live engine, socket and panel status.
 
 Use **Speedtest → Wyłącz cykl** to leave the dashboard running. **Harmonogram** opens interval selection. The controller installation requires an update when upgrading from the start-only version.
+
+## Optional AI Workspace
+
+Run `python3 -I -B lcc.py workspace` once after pairing and enabling private topics. This creates a pinned AI Workspace topic and refreshes Control Center. Open WebUI and Open Terminal are existing user services, independent of Docker. The AI start button requests only open-terminal.service and open-webui.service after confirmation. The separate stop button requires a single-use confirmation within 60 seconds. Save work first. Stopping both services can interrupt sessions and jobs. Firefox, LCC, Docker and autostart settings are left alone. Check the refreshed service state after the request.
+
+LCC checks local systemd state and loopback /health responses on ports 8080 and 8000. With the topic configured, the bot checks approximately once a minute between Telegram polls and edits the panel on changes. Use Refresh for an immediate check. The OpenAI check runs during setup, at bot startup with the topic configured and on button requests. It tests HTTPS reachability without credentials or inference. A 401 means the endpoint answered. It cannot verify WebUI authentication, account limits, billing or model availability.
+
+After a confirmed AI Workspace start, LCC waits up to 60 seconds for Open WebUI health and requests one Firefox tab at http://127.0.0.1:8080/ in the laptop's graphical user session. This also applies when the services are already active. Status refreshes and login do not open Firefox. The browser runs in a separate transient user unit. A timeout skips the tab.

@@ -24,3 +24,5 @@ speedtest.token
 startup.last
 
 panel-*.json
+
+ai-panel-*.json

@@ -38,3 +38,5 @@ Two optional root-owned system units run fixed isolated Python helpers. The polk
 The stop operation uses independent single-use confirmation, cancels the LCC timer and may interrupt a measurement. It does not remove volumes. A process using the same account can directly request the two systemd operations outside Telegram. The shared-engine checks cannot exclude races with a new workload starting between inspection and shutdown. Use this controller only on a trusted personal host.
 
 Control Center buttons require the stored message and topic in the paired private chat. Topic bindings exclude that destination. Treat panel metadata as private and preserve it across upgrades.
+
+AI Workspace uses fixed user systemd start and stop arguments, never a shell or the dev function. Confirmation expires after 60 seconds and is consumed once. The existing services retain their own network and authentication policies. The bot reads no workspace credentials and sends no application response bodies to Telegram. OpenAI reachability uses an unauthenticated GET to /v1/models.
