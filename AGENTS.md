@@ -4,6 +4,8 @@ LCC is a public Linux operations portfolio project for a laptop used for gaming.
 
 ## Collaboration
 
+- Read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) at the start of each session. Refresh its deployment snapshot and outstanding checks after relevant changes.
+
 - Speak Polish with the owner. Explain key mechanisms and tradeoffs. Write technical documentation and code comments in English. Guide setup one step at a time and wait for confirmation of manual steps.
 - Before editing, inspect Git status, local changes, branch history and live GitHub branch tips. Distinguish cached references from verified remote state. Preserve user changes. Never force push.
 - Work in small roadmap increments. Use Semantic Versioning and Conventional Commits. Update README.md and CHANGELOG.md with behavior changes. Keep security claims and roadmap status accurate.
