@@ -3,6 +3,7 @@ Description=Legion Control Center Telegram bot
 ConditionPathExists=%h/.config/lcc/.env
 
 [Service]
+Environment=LCC_BOOT_NOTICE=1
 ExecStart=/usr/bin/python3 -I -B %h/LCC/lcc.py
 Restart=on-failure
 RestartSec=15

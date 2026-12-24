@@ -2,7 +2,7 @@
 
 I use the same laptop for gaming and running a small homelab on CachyOS. A scheduled speed test can saturate the connection in the middle of a match. LCC will let me switch those services on and off from Telegram or a local terminal.
 
-**v0.2.0 preview** · Private Telegram report topics. It runs independently of Docker and never starts a speed test.
+**v0.3.0 preview** · A private Telegram panel for Speedtest Tracker, optional 30 or 60 minute schedules and on-demand service controls.
 
 [Operating workflow and diagram](docs/workflow.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -25,6 +25,12 @@ python3 -I -B lcc.py
 ```
 
 Send /ping and /status in the paired private chat. The laptop must be awake and connected.
+
+## Login and stop notices
+
+The optional lcc.service user unit enables a private General summary on the first successful bot start per Linux boot. It reports bot availability, LCC schedule state and local Tracker health separately. A bot restart clears the in-memory schedule. Docker and Tracker are independent and are never started by this check. See [login setup](docs/workflow.md#login-notifications).
+
+The stop button sends confirmation only to the bound Speedtest topic. It stops LCC scheduling. An active measurement may finish and an independent Compose schedule remains unchanged.
 
 ## Operations
 
@@ -57,12 +63,12 @@ Both interfaces will use the same controller. Local commands should work even wh
 
 - [x] **v0.1.0** · Respond to `/ping` and `/status` in the owner's private Telegram chat. Ignore other users and groups.
 - [x] **v0.2.0 preview** · Route test reports to private topics. Owner confirmed live pairing, /ping, /status, topic creation and test delivery. The bot was restarted successfully. Deleted-topic recovery still needs a live check.
-- [ ] Add service isolation and an interactive menu.
-- [ ] Add restricted Docker controls and hardware reports.
+- [x] **v0.3.0 preview** · Interactive menu, speed reports and guarded service controls.
+- [ ] Extend service isolation and add hardware reports.
 
 ## Security design
 
-The bot uses long polling and makes no Docker calls. A separate local controller will accept only predefined actions for explicitly configured services. Telegram messages must never be treated as shell commands.
+The bot uses long polling and makes no Docker calls. The optional system controller accepts fixed startup and shutdown requests. Telegram messages must never be treated as shell commands.
 
 Keep bot tokens and account IDs in `~/.config/lcc/.env` (mode 0600). Never include them in commits, screenshots or logs.
 
@@ -88,7 +94,7 @@ Open [the local dashboard](http://127.0.0.1:8765). Verify authentication and the
 | `python3 -I -B tracker.py manual` | Keep the dashboard available with an empty schedule |
 | `python3 -I -B tracker.py stop` | Stop only the tracker and preserve history |
 
-The [schedule](https://docs.speedtest-tracker.dev/getting-started/environment-variables) follows clock boundaries. Switching modes may recreate the container and interrupt an active measurement. SQLite history lives in the lcc-speedtest project's history volume. Automatic restart is disabled. Stop before gaming or using metered data. No automatic gaming detection, wake-up handling or Telegram control is implemented. Measurements can saturate the link and share network data with external test providers. Manual startup and the loopback login page were verified. Dashboard login and a manual measurement were confirmed. Scheduled measurements and history retention across recreation still need live checks.
+The [schedule](https://docs.speedtest-tracker.dev/getting-started/environment-variables) follows clock boundaries. Switching modes may recreate the container and interrupt an active measurement. SQLite history lives in the lcc-speedtest project's history volume. Automatic restart is disabled. Stop before gaming or using metered data. Automatic gaming detection is pending. Measurements can saturate the link and share network data with external test providers. Manual startup and the loopback login page were verified. Dashboard login and a manual measurement were confirmed. Scheduled measurements and history retention across recreation still need live checks.
 
 ## Optional Telegram speed reports
 
@@ -102,4 +108,22 @@ Remove that marker to disable reports. This setting does not start Docker or run
 
 Only the newest result is available. Tests between checks can be missed during downtime. If delivery fails, the latest result is retried on a later check. A crash or lost acknowledgement during delivery can cause a duplicate. The last acknowledged result is recorded in ~/.config/lcc/speedtest.last. Use one paired bot per configuration directory.
 
-Speed reports use a compact Telegram table with aligned values and a manual or scheduled label when available. Run `python3 -I -B lcc.py preview-speedtest` to resend the latest result to the bound topic without starting a measurement or changing delivery state.
+Speed reports use regular Telegram text with bilingual labels, a separate server name, explicit missing values and a manual or scheduled label when available. Run `python3 -I -B lcc.py preview-speedtest` to resend the latest result to the bound topic without starting a measurement or changing delivery state.
+
+## Telegram panel and session schedules
+
+Send /menu or /start in the paired private chat. Choose Harmonogram and press 30 min or 60 min within two minutes. The first request goes to Tracker immediately. Subsequent requests follow the selected interval from activation, independently of clock boundaries. Reports and the schedule view show the next planned time in Europe/Warsaw. Stop the LCC cycle before gaming. Stopping leaves any running measurement and the dashboard alone.
+
+The Tracker must already run in manual mode. For a new installation create a Tracker API token with only speedtests:run and store it as a single line in ~/.config/lcc/speedtest.token (owner only, mode 0600). Never paste it into Telegram. The local Docker CLI's fixed clock schedule is a separate alternative. Do not mix the two schedulers.
+
+Selecting the same active interval is idempotent. Allow 90 seconds after a request before switching or restarting. The session ends on bot restart or a failed recurring submission. Missed intervals over 60 seconds late are skipped. The bot needs a working Telegram connection for timely processing. The optional start controller is described below.
+
+## Optional on-demand startup
+
+After installing the [system controller](docs/workflow.md#on-demand-startup), open /menu, select Włącz usługi and confirm within one minute. Wait for readiness in Speedtest before selecting a schedule. Starting the panel does not request a test. Stopping a measurement cycle leaves the dashboard and Docker running.
+
+## Stop services from Telegram
+
+Choose **Wyłącz usługi** in /menu and confirm within 60 seconds. This cancels the LCC timer, stops the identified Tracker container and checks whether Docker can be stopped. An active measurement may be interrupted. The result appears in Speedtest. The bot, containerd and unrelated containers are left alone. Check **Status usług** for live engine, socket and panel status.
+
+Use **Speedtest → Wyłącz tylko cykl** to leave the dashboard running. **Ustawienia** opens interval selection. The controller installation requires an update when upgrading from the start-only version.

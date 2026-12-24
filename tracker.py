@@ -9,6 +9,7 @@ import secrets
 import stat
 import subprocess
 import sys
+import tempfile
 import warnings
 
 TEMPLATE = Path(__file__).resolve().parent / "speedtest" / "compose.json"
@@ -51,7 +52,18 @@ def compose(action, path):
         operation = {"stop": ["stop", "tracker"], "status": ["ps", "-a", "tracker"]}[action]
     command = ["sudo", "/usr/bin/docker", "--host", "unix:///var/run/docker.sock",
                "compose", "--env-file", "/dev/null", "-p", PROJECT, "-f", "-", *operation]
-    return subprocess.run(command, input=json.dumps(config), text=True, cwd="/").returncode
+    code = subprocess.run(command, input=json.dumps(config), text=True, cwd="/").returncode
+    if code == 0 and action != "status":
+        record_mode(path.parent, action)
+    return code
+
+
+def record_mode(directory, mode):
+    if mode not in (*SCHEDULES, "stop"):
+        raise ValueError("Invalid mode")
+    with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as f:
+        f.write(mode)
+    os.replace(f.name, directory / "speedtest.mode")
 
 
 def main():

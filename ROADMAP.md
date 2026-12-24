@@ -1,14 +1,14 @@
 # LCC roadmap
 
-Versions describe milestones. The local tracker prototype is being developed ahead of the Telegram controller. Release publication is tracked separately.
+Versions describe milestones. The v0.3.0 preview includes early controller and Tracker features from later milestones. Release publication is tracked separately.
 
 | Version | Scope | Status |
 | --- | --- | --- |
-| 0.1.0 | Pair one owner, poll Telegram, answer basic commands | Baseline on main |
+| 0.1.0 | Pair one owner, poll Telegram, answer basic commands | Historical baseline |
 | 0.2.0 | Private Speedtest, Hardware and Alerts test messages | Preview on feature/private-topics, live creation and delivery confirmed |
 | 0.2.1 | Harden pairing, command processing and the systemd user unit | Pairing hardening in progress |
-| 0.3.0 | Inline keyboard, help and authenticated callbacks | Planned |
-| 0.4.0 | Restricted controller for Docker Engine and socket, dependency checks | Planned |
+| 0.3.0 | Inline keyboard, help and authenticated callbacks | Panel and session schedule preview, help pending |
+| 0.4.0 | Restricted controller for Docker Engine and socket, dependency checks | Start and guarded shutdown prototype |
 | 0.5.0 | Manage explicitly selected Compose services and preserve unrelated workloads | Planned |
 | 0.6.0 | Speedtest Tracker, history, alerts and daily summaries | Manual measurement and Telegram delivery verified, scheduling checks pending |
 | 0.7.0 | On-demand hardware, temperature and network observations | Planned |

@@ -16,3 +16,9 @@ tracker.env
 speedtest.last
 speedtest.enabled
 topics-*.json
+
+speedtest.mode
+speedtest.token
+.token.*
+
+startup.last

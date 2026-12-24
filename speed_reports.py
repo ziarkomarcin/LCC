@@ -1,11 +1,14 @@
 """Opt-in local Speedtest Tracker notifications."""
 from datetime import datetime
 from http.client import HTTPConnection, HTTPException
+from html import escape
 import json
 import math
 import os
 import tempfile
 import time
+from zoneinfo import ZoneInfo
+from intervals import timer
 
 
 def latest():
@@ -37,18 +40,55 @@ def render(row):
     if row["failed"]:
         lines.append("Pomiar nie powiódł się.")
     else:
-        metrics = []
-        for key, label, unit in (("download", "Pobieranie", "Mb/s"),
-                                 ("upload", "Wysyłanie", "Mb/s"),
-                                 ("ping", "Ping", "ms")):
-            value = row[key]
-            if type(value) not in (int, float) or not 0 <= value <= 1e9 or not math.isfinite(value):
+        for key, label, unit in (
+            ("ping", "Opóźnienie | <b>Ping:</b>", "ms"),
+            ("jitter", "Zmienność | <b>Jitter:</b>", "ms"),
+            ("download", "Pobieranie | <b>Download:</b>", "Mbps"),
+            ("upload", "Wysyłanie | <b>Upload:</b>", "Mbps"),
+            ("packetLoss", "Utrata pakietów | <b>Packet loss:</b>", "%"),
+        ):
+            value = row.get(key)
+            if value is None and key in ("jitter", "packetLoss"):
+                lines.append(f"{label} brak danych")
+                continue
+            limit = 100 if key == "packetLoss" else 1e9
+            if type(value) not in (int, float) or not 0 <= value <= limit or not math.isfinite(value):
                 raise ValueError("Invalid metric")
-            metrics.append((label, f"{value:.2f}".replace(".", ","), unit))
-        width = max(len(number) for _, number, _ in metrics)
-        table = "\n".join(f"{label:<10}  {number:>{width}} {unit}" for label, number, unit in metrics)
-        lines.append(f"<pre>{table}</pre>")
+            number = f"{value:.2f}".rstrip("0").rstrip(".")
+            lines.append(f"{label} {number} {unit}")
+
+        server = row.get("server_name")
+        if not isinstance(server, str) or not server.isprintable() or not 1 <= len(server.strip()) <= 100:
+            server = "brak danych"
+        lines.extend(["", f"Serwer | <b>Server:</b> {escape(server.strip())}"])
     return f"{row['id']}:{stamp.isoformat()}", "\n".join(lines)
+
+
+def schedule(directory, now=None):
+    if timer.period:
+        return timer.describe()
+    try:
+        mode = (directory / "speedtest.mode").read_text().strip()
+    except OSError:
+        mode = ""
+    if mode == "manual":
+        return "⏸ Kolejny test: brak · tryb ręczny"
+    if mode == "stop":
+        return "⏹ Tracker zatrzymany"
+    if mode not in ("30", "60"):
+        return "🕒 Harmonogram nieznany"
+    seconds = int(mode) * 60
+    current = time.time() if now is None else now
+    boundary = (int(current) // seconds + 1) * seconds
+    stamp = datetime.fromtimestamp(boundary, ZoneInfo("Europe/Warsaw"))
+    return f"🕒 Następny planowany test: {stamp:%d.%m · %H:%M %Z}"
+
+
+def deliver(reports, row):
+    body = render(row)[1] + "\n\n" + schedule(reports.directory)
+    if not reports.load():
+        raise ValueError("Topics disabled")
+    reports.report("speedtest", body, html=True)
 
 
 class SpeedReports:
@@ -57,6 +97,7 @@ class SpeedReports:
         self.next_check = 0
 
     def poll(self):
+        timer.tick(self.reports)
         now = time.monotonic()
         if now < self.next_check:
             return
@@ -68,13 +109,11 @@ class SpeedReports:
             row = latest()
             if row is None:
                 return
-            key, text = render(row)
+            key, _ = render(row)
             path = directory / "speedtest.last"
             if path.exists() and path.read_text() == key:
                 return
-            if not self.reports.load():
-                return
-            self.reports.report("speedtest", text, html=True)
+            deliver(self.reports, row)
             with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as f:
                 f.write(key)
             os.replace(f.name, path)

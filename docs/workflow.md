@@ -1,6 +1,6 @@
 # Operating LCC and Speedtest Tracker
 
-The operator starts Tracker locally. Tracker measures the connection and stores results. LCC reads the latest result and sends a compact message to the paired owner's Speedtest topic. Telegram has no Docker control commands.
+The operator creates Tracker locally. Tracker measures the connection and stores results. LCC reads the latest result and sends a compact message to the paired owner's Speedtest topic. An optional system controller supports startup and shutdown.
 
 ```mermaid
 flowchart LR
@@ -21,7 +21,7 @@ flowchart LR
 
 ## Start a session after login
 
-The verified setup uses a temporary user unit. Check for an existing bot first. A foreground bot or installed lcc.service must also be stopped before starting another poller.
+For a temporary session use the following user unit. Check for an existing bot first. A foreground bot or installed lcc.service must also be stopped before starting another poller.
 
 ```fish
 systemctl --user is-active lcc-preview.service lcc.service
@@ -51,14 +51,16 @@ Between Telegram long polls, LCC checks the marker at most once every 55 seconds
 
 A synthetic example of the Telegram message follows.
 
-```text
-🌐 LCC · Speedtest
+🌐 **LCC · Speedtest**<br>
 01.01.2026 · 14:00 · ręczny
 
-Pobieranie  100,25 Mb/s
-Wysyłanie    22,00 Mb/s
-Ping          5,00 ms
-```
+Opóźnienie | **Ping:** 5 ms<br>
+Zmienność | **Jitter:** brak danych<br>
+Pobieranie | **Download:** 100.25 Mbps<br>
+Wysyłanie | **Upload:** 22 Mbps<br>
+Utrata pakietów | **Packet loss:** brak danych
+
+Serwer | **Server:** Example ISP
 
 The legacy endpoint omits jitter and packet loss. It exposes only the newest result, so downtime can cause missed reports. A lost acknowledgement can cause duplicate delivery. See [security limitations](../SECURITY.md).
 
@@ -78,4 +80,34 @@ Run `python3 -I -B tracker.py stop` to stop only Tracker. SQLite history stays i
 
 ## Validation boundary
 
-Live checks covered pairing, private topics, local login, one manual measurement, owner-confirmed Telegram receipt and a table preview accepted by Telegram. The schedule configurations passed Compose validation. Timed runs, persistence across container recreation, recovery after suspend and deleted-topic recovery still need live verification.
+Live checks covered pairing, private topics, local login, one manual measurement, owner-confirmed Telegram receipt and a report preview accepted by Telegram. The schedule configurations passed Compose validation. Timed runs, persistence across container recreation, recovery after suspend and deleted-topic recovery still need live verification.
+
+## Check the next run
+
+Open /menu and choose Harmonogram. The CLI records successful mode changes in ~/.config/lcc/speedtest.mode. This local hint can be stale after external changes. The next boundary is calculated at report delivery, including day and time zone. The Ostatni wynik button sends a fresh copy to Speedtest without initiating a measurement. Status bota checks responsiveness only.
+
+## Start a Telegram interval
+
+With Tracker in manual mode and the [scoped token configured](../README.md#telegram-panel-and-session-schedules), choose Harmonogram, then 30 or 60 minutes. The bot submits an immediate POST to /api/v1/speedtests/run. HTTP 201 means queued. The regular result reporter handles completion. During a cycle the next run shown is relative to the original button press. Stop with Wyłącz cykl LCC. Restarting the bot also clears the cycle. This leaves local Compose scheduling unchanged.
+
+## Login notifications
+
+Choose one poller. The persistent systemd user unit sets LCC_BOOT_NOTICE=1. Before enabling it, ensure ExecStart points at the reviewed checkout. The sample assumes ~/LCC. Stop the temporary poller before starting lcc.service. Enabling the unit changes login behavior and requires operator approval. Leave lingering and Docker autostart unchanged.
+
+The bot uses the Linux boot ID in a local startup.last marker after successful delivery. Failed sends retry on a subsequent polling cycle after at least a minute. A missing acknowledgement or failed marker write can cause a repeat. General receives a summary without a topic ID. The panel check uses the loopback health endpoint. An unreachable panel cannot establish whether the container is stopped.
+
+Check with `systemctl --user is-enabled lcc.service` and `systemctl --user is-active lcc.service`. To undo login startup and stop the bot, run `systemctl --user disable --now lcc.service`. Never run two pollers for the same token.
+
+## On-demand startup
+
+Provision the container once via tracker.py manual. The controller starts the existing container and cannot create it. Review controller/ and the system policy with the operator before running `bash controller/install.sh` as the normal account. Installation requires administrative authorization. Restarting lcc.service resets the session schedule. Neither the system controller nor Docker needs to be enabled at login.
+
+The confirmation calls systemctl start lcc-tracker-start.service. Docker pulls in its socket through the host unit dependency. The oneshot checks the Compose labels, image reference, restart policy, empty built-in schedule and loopback port binding. It starts the matching container by ID only if stopped, then checks the HTTP health endpoint. A failed operation may leave the engine running. Inspect the host before shutting it down. Other containers can start according to their existing restart policies.
+
+To revoke access, remove the installed 49-lcc-tracker.rules from /etc/polkit-1/rules.d. Remove /etc/systemd/system/lcc-tracker-start.service and /usr/local/lib/lcc/start_tracker.py after the oneshot exits and run systemctl daemon-reload as administrator. This does not stop any containers.
+
+## Guarded shutdown
+
+The root-owned lcc-tracker-stop.service has no dependency on Docker, so a shutdown request does not activate a stopped engine. When Docker is running the helper requires a single matching Compose container, expected image reference and restart policy. It addresses that container by full ID. The volume is preserved.
+
+The engine stays up if another container exists (including stopped containers), reverse systemd dependencies are detected, Swarm is enabled, or a connected local API socket is detected. Failed checks abort shutdown. These checks are snapshots. Do not request shutdown during builds or concurrent changes on a shared daemon. Verify the summary in Speedtest. The bot remains active. Removing the controller also requires removing lcc-tracker-stop.service and /usr/local/lib/lcc/stop_tracker.py.

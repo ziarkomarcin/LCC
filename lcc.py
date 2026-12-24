@@ -1,4 +1,4 @@
-"""LCC 0.2.0 – read-only Telegram bot for a single owner."""
+"""LCC 0.3.0-preview – single-owner Telegram control panel."""
 import getpass
 import json
 import os
@@ -13,10 +13,13 @@ from urllib.request import urlopen
 # Isolated mode (-I) excludes the script directory from imports.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from topics import Reports, send
-from speed_reports import SpeedReports, latest, render
+from speed_reports import SpeedReports, latest, deliver
+import panel
+from intervals import timer
+from service_status import BootNotice
 
 CONFIG = Path.home() / ".config/lcc/.env"
-VERSION = "0.2.0"
+VERSION = "0.3.0-preview"
 
 
 class Telegram:
@@ -67,12 +70,14 @@ def updates(api, deadline=None, idle=None):
         if idle is not None:
             idle()
         budget = remaining()
+        if idle and timer.period:
+            budget = min(budget, max(0, timer.due - time.time()))
         if budget < 1:
             time.sleep(budget)
             continue
         try:
             batch = api.call("getUpdates", offset=offset, timeout=int(min(25, budget)),
-                             allowed_updates=["message"])
+                             allowed_updates=["message"] if deadline is not None else ["message", "callback_query"])
         except (OSError, ValueError):
             print("Telegram unavailable. Retrying in", delay, "seconds.", file=sys.stderr)
             time.sleep(min(delay, remaining()))
@@ -81,7 +86,10 @@ def updates(api, deadline=None, idle=None):
         delay = 2
         for item in batch:
             offset = item["update_id"] + 1
-            yield item.get("message", {})
+            if "callback_query" in item and deadline is None:
+                yield {"callback_query": item["callback_query"]}
+            else:
+                yield item.get("message", {})
 
 
 def setup():
@@ -120,7 +128,7 @@ def reply(message, owner):
     return {
         "/start": "Legion Control Center\n/ping · /status · /topics · /test_reports",
         "/ping": "🏓 Pong!",
-        "/status": f"🟢 LCC v{VERSION}\nLegion online\nSterowanie systemem wyłączone",
+        "/status": f"🟢 LCC v{VERSION}\nLegion online\nPanel sterowania · /menu",
     }.get(message.get("text"))
 
 
@@ -129,22 +137,38 @@ def run(preview=False):
     api = Telegram(config["BOT_TOKEN"])
     owner = int(config["OWNER_ID"])
     reports = Reports(api, owner, CONFIG.parent)
+    if preview == "menu":
+        panel.menu(api, owner)
+        return
     if preview:
         row = latest()
         if row is None:
             sys.exit("No tracker result available.")
-        reports.report("speedtest", render(row)[1], html=True)
+        deliver(reports, row)
         return
     notifications = SpeedReports(reports)
-    for message in updates(api, idle=notifications.poll):
+    notice = BootNotice(reports) if os.getenv("LCC_BOOT_NOTICE") == "1" else None
+
+    def poll():
+        if notice:
+            notice.poll()
+        notifications.poll()
+
+    for message in updates(api, idle=poll):
         try:
-            handle(message, owner, reports)
+            if "callback_query" in message:
+                panel.callback(message["callback_query"], owner, reports)
+            else:
+                handle(message, owner, reports)
         except (OSError, ValueError, KeyError):
             print("Telegram or topic configuration error.", file=sys.stderr)
 
 
 def handle(message, owner, reports):
     if private_sender(message) != owner:
+        return
+    if message.get("text") in ("/menu", "/start"):
+        panel.menu(reports.api, owner, message.get("message_thread_id"))
         return
     text = reply(message, owner)
     if not text:
@@ -160,10 +184,12 @@ if __name__ == "__main__":
     try:
         if sys.argv[1:] == ["setup"]:
             sys.exit(setup())
+        if sys.argv[1:] == ["menu"]:
+            sys.exit(run(preview="menu"))
         if sys.argv[1:] == ["preview-speedtest"]:
             sys.exit(run(preview=True))
         if sys.argv[1:]:
-            sys.exit("Usage: python3 lcc.py [setup|preview-speedtest]")
+            sys.exit("Usage: python3 lcc.py [setup|preview-speedtest|menu]")
         run()
     except KeyboardInterrupt:
         sys.exit(0)

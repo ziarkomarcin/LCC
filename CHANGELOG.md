@@ -2,10 +2,18 @@
 
 Entries describe repository history. Version headings do not imply published GitHub releases.
 
-## Unreleased
+## 0.3.0-preview · 2026-12-24
+
+- Added a service menu, read-only status and confirmed Tracker shutdown with shared Docker checks.
+- Added an optional on-demand system controller and confirmed Telegram start action for an existing manual Tracker container.
+
+- Added Speedtest-only stop confirmations and optional private startup summaries once per Linux boot.
+- Added a Telegram inline menu with immediate and recurring 30/60 minute tests and next planned test time to speed reports.
+
+- Replaced code blocks with bilingual Telegram text, an escaped server name and explicit missing measurements.
 
 - Documented the verified local Tracker to private Telegram workflow, session commands and pending live checks.
-- Format Telegram speed reports as compact aligned tables and add a local preview command.
+- Added a local report preview command.
 
 - Added optional topic-only Telegram notifications for the latest local Tracker result. Verified delivery through the Telegram API.
 
