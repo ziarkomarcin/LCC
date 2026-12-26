@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added confirmed single tests and rolling 24-hour and 7-day statistics in the Speedtest panel.
 - Enrich Telegram speed reports with per-result jitter and packet loss using a dedicated read-only Tracker token.
 - Added confirmed shutdown for Open WebUI and Open Terminal, with cancellation of pending browser launches.
 - Open the local Open WebUI page in Firefox after confirmed AI Workspace startup and readiness.

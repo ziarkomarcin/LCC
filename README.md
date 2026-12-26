@@ -137,3 +137,9 @@ Run `python3 -I -B lcc.py workspace` once after pairing and enabling private top
 LCC checks local systemd state and loopback /health responses on ports 8080 and 8000. With the topic configured, the bot checks approximately once a minute between Telegram polls and edits the panel on changes. Use Refresh for an immediate check. The OpenAI check runs during setup, at bot startup with the topic configured and on button requests. It tests HTTPS reachability without credentials or inference. A 401 means the endpoint answered. It cannot verify WebUI authentication, account limits, billing or model availability.
 
 After a confirmed AI Workspace start, LCC waits up to 60 seconds for Open WebUI health and requests one Firefox tab at http://127.0.0.1:8080/ in the laptop's graphical user session. This also applies when the services are already active. Status refreshes and login do not open Firefox. The browser runs in a separate transient user unit. A timeout skips the tab.
+
+## On-demand speed tools
+
+Start Tracker in manual mode and open Speedtest in Control Center. **Wykonaj test** requests one test after a single-use 60-second confirmation. It leaves the session schedule unchanged and requires 90 seconds of separation from LCC requests and the next scheduled run. The normal reporter delivers the result to Speedtest when enabled.
+
+**Statystyki** reads Tracker results on demand using results:read. It shows arithmetic means for download, upload and ping over rolling 24-hour and 7-day windows. The percentage compares the latest download to the mean of earlier samples within that window. Only completed samples with a timezone-aware Ookla timestamp and valid metrics count. LCC reads at most six pages of 100 results and rejects incomplete pagination. Telegram messages remain the human-readable history.

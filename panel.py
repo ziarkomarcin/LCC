@@ -59,7 +59,7 @@ def callback(query, owner, reports):
         stopper.handle(query, owner, reports)
         return
     text = "LCC działa."
-    if action in ("lcc:home", "lcc:speed", "lcc:time"):
+    if action in ("lcc:home", "lcc:speed", "lcc:time", "lcc:once", "lcc:stats"):
         reports.api.call("answerCallbackQuery", callback_query_id=query["id"])
         center.show(action.split(":")[1])
         return

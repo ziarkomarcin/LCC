@@ -67,3 +67,31 @@ class IntervalTests(unittest.TestCase):
         timer.tick(self.reports)
         self.assertFalse(timer.period)
         self.reports.report.assert_called_once()
+
+    def test_once_preserves_schedule_and_rejects_replay(self):
+        for period in (0, 1800, 3600):
+            timer = Intervals()
+            timer.period, timer.due = period, 1000 + period
+            self.run.reset_mock()
+            key = timer.single_button()
+            timer.control(key, self.directory)
+            timer.control(key, self.directory)
+            timer.control(timer.single_button(), self.directory)
+            self.run.assert_called_once()
+            self.assertEqual((timer.period, timer.due), (period, 1000 + period))
+
+    def test_once_expiry_and_near_scheduled_run(self):
+        timer = Intervals()
+        key = timer.single_button()
+        self.clock.return_value += 60
+        timer.control(key, self.directory)
+        timer.period, timer.due = 1800, 1100
+        timer.control(timer.single_button(), self.directory)
+        self.run.assert_not_called()
+
+    def test_once_cannot_set_schedule(self):
+        timer = Intervals()
+        token = timer.single_button()
+        timer.control(token.replace("run:", "run:30:"), self.directory)
+        self.run.assert_not_called()
+        self.assertEqual(timer.period, 0)

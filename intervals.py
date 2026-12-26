@@ -5,6 +5,7 @@ import os
 import secrets
 import stat
 import time
+from result_metrics import trusted_listener
 from zoneinfo import ZoneInfo
 
 
@@ -17,6 +18,9 @@ def enqueue(directory):
     token = path.read_text().strip()
     conn = HTTPConnection("127.0.0.1", 8765, timeout=4)
     try:
+        conn.connect()
+        if not trusted_listener():
+            return False
         conn.request("POST", "/api/v1/speedtests/run", body=b"{}",
                      headers={"Accept": "application/json", "Content-Type": "application/json",
                               "Authorization": "Bearer " + token})
@@ -39,6 +43,11 @@ class Intervals:
         return [{"text": f"▶ {minutes} min", "callback_data": f"run:{minutes}:{self.nonce}"}
                 for minutes in (30, 60)]
 
+    def single_button(self):
+        self.nonce = "once:" + secrets.token_hex(8)
+        self.expires = time.time() + 60
+        return "run:" + self.nonce
+
     def describe(self):
         when = datetime.fromtimestamp(self.due, ZoneInfo("Europe/Warsaw"))
         return f"🕒 Co {self.period // 60} min · następny test: {when:%d.%m · %H:%M:%S %Z}"
@@ -57,7 +66,17 @@ class Intervals:
             self.nonce = None
             return "Wyłączono cykl LCC. Trwający test może się zakończyć."
         now = time.time()
-        if (not self.nonce or not self.expires - 120 <= now < self.expires
+        if action.startswith("run:once:"):
+            if (not self.nonce or action != "run:" + self.nonce
+                    or not self.expires - 60 <= now < self.expires):
+                return "Potwierdzenie wygasło. Wybierz test ponownie."
+            self.nonce = None
+            if now - self.last < 90 or (self.period and self.due - now < 90):
+                return "Za blisko innego pomiaru. Zachowaj odstęp 90 sekund."
+            if not self.request(directory, now):
+                return "Brak potwierdzenia. Włącz Tracker w trybie ręcznym i sprawdź dostęp."
+            return "Zlecono jeden pomiar. Harmonogram bez zmian."
+        if (not self.nonce or self.nonce.startswith("once:") or not self.expires - 120 <= now < self.expires
                 or action not in (f"run:30:{self.nonce}", f"run:60:{self.nonce}")):
             return "Przycisk wygasł. Otwórz Harmonogram ponownie."
         self.nonce = None

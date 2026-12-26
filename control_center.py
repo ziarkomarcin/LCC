@@ -5,6 +5,7 @@ import os
 import tempfile
 
 from intervals import timer
+from speed_stats import summary as speed_summary
 from workspace import workspace, local_status
 from service_status import tracker_status
 from speed_reports import schedule
@@ -90,12 +91,20 @@ class ControlCenter:
         if view == "ai":
             self.ai_view()
             return
-        if view == "time":
+        if view == "stats":
+            text = "📊 <b>Średnie z udanych pomiarów</b>\n\n" + speed_summary(directory)
+            rows = [[button("🔄 Odśwież", "lcc:stats")], [BACK, HOME]]
+        elif view == "once":
+            text = ("⚡ <b>Jednorazowy Speedtest</b>\n\nTest może zająć całe łącze. "
+                    "Harmonogram pozostanie bez zmian. Potwierdź w ciągu 60 sekund.")
+            rows = [[button("▶ Wykonaj teraz", timer.single_button())], [BACK, HOME]]
+        elif view == "time":
             text = "🕒 <b>Harmonogram</b>\n\n" + plan + "\n\nPierwszy pomiar ruszy od razu. Wybór jest ważny 2 min."
             rows = [timer.options(), [button("⏸ Wyłącz cykl", "lcc:stop")], [BACK, HOME]]
         elif view == "speed":
             text = "🌐 <b>Speedtest Tracker</b>\n\n" + tracker_status(directory) + "\n" + plan
-            rows = [[button("📊 Wyślij wynik do Speedtest", "lcc:last")],
+            rows = [[button("⚡ Wykonaj test", "lcc:once"), button("📊 Statystyki", "lcc:stats")],
+                    [button("📨 Wyślij wynik do Speedtest", "lcc:last")],
                     [button("🕒 Harmonogram", "lcc:time"), button("⏸ Wyłącz cykl", "lcc:stop")],
                     [button("🔄 Odśwież", "lcc:speed"), HOME]]
         else:

@@ -1,6 +1,6 @@
 # Legion Control Center · Project context
 
-Last reviewed on 2026-12-26 against [a5adb3c](https://github.com/ziarkomarcin/LCC/commit/a5adb3c) plus local reporting changes. The bot identifies itself as `0.3.1-preview`. AI Workspace is included in this commit and listed under Unreleased. Check Git history for subsequent changes.
+Last reviewed on 2026-12-26 against [81292fc](https://github.com/ziarkomarcin/LCC/commit/81292fc) plus local Speedtest panel changes. The bot identifies itself as `0.3.1-preview`. AI Workspace is included in this commit and listed under Unreleased. Check Git history for subsequent changes.
 
 ## Start a session
 
@@ -35,7 +35,7 @@ These checks do not start Docker. Avoid Docker CLI queries when the socket could
 
 ## Deployment snapshot
 
-The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main both pointed to a5adb3c at review. The observations below are a snapshot. Recheck them before acting.
+The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main both pointed to 81292fc at review. The observations below are a snapshot. Recheck them before acting.
 
 - The user unit lcc.service was enabled and running. It loads Python from the checkout. The sample unit assumes ~/LCC. Verify the installed path before replacing it.
 - Docker Engine and its socket were restored to inactive with autostart disabled. Both LCC controller units were static and inactive between requests, as expected for oneshot units. Engine activity alone does not establish Tracker health or a running schedule.
@@ -51,7 +51,7 @@ The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main
 
 ## Verification and next work
 
-Run both offline suites from the checkout. The last baseline was 70 tests passing per interpreter on Python 3.12 and 3.14. Compose validation can skip if the plugin is missing.
+Run both offline suites from the checkout. The last baseline was 76 tests passing per interpreter on Python 3.12 and 3.14. Compose validation can skip if the plugin is missing.
 
 ```fish
 python3 -B -m unittest -v
@@ -65,6 +65,6 @@ Suggested next checks, subject to the owner's priorities:
 
 1. Verify timed delivery over a full interval and suspend/resume behavior in an approved test window.
 2. Review stale schedule hints, recovery after deleted panel messages and durable replay protection before expanding privileged controls.
-3. Historical jitter and packet loss were verified using results:read. Verify the next scheduled notification. Keep hardware monitoring, profiles and automated alerts on the [roadmap](ROADMAP.md) until implemented.
+3. Historical jitter and packet loss were verified using results:read. Rolling statistics were verified against historical results. The owner confirmed the new Speedtest panel works. Verify the next scheduled notification. Keep hardware monitoring, profiles and automated alerts on the [roadmap](ROADMAP.md) until implemented.
 
 After a deployment, update the review date, baseline revision, verified behavior and outstanding checks here. Record changes in [CHANGELOG.md](CHANGELOG.md). Keep private machine identifiers, screenshots and real measurement data out of this handoff.
