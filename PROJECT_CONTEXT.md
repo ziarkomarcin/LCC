@@ -1,6 +1,6 @@
 # Legion Control Center · Project context
 
-Last reviewed on 2026-12-26 against [81292fc](https://github.com/ziarkomarcin/LCC/commit/81292fc) plus local Speedtest panel changes. The bot identifies itself as `0.3.1-preview`. AI Workspace is included in this commit and listed under Unreleased. Check Git history for subsequent changes.
+Last reviewed on 2026-12-26 against [a9dc80b](https://github.com/ziarkomarcin/LCC/commit/a9dc80b) plus local Hardware Monitor changes. The bot identifies itself as `0.3.1-preview`. AI Workspace is included in this commit and listed under Unreleased. Check Git history for subsequent changes.
 
 ## Start a session
 
@@ -27,7 +27,7 @@ These checks do not start Docker. Avoid Docker CLI queries when the socket could
 | --- | --- | --- |
 | Telegram bot | [lcc.py](lcc.py), [lcc.service](lcc.service) | One unprivileged long poller per token. Pair a human owner in a matching private chat. |
 | Panels and routing | [control_center.py](control_center.py), [panel.py](panel.py), [topics.py](topics.py) | Edit pinned messages in Control Center and AI Workspace. Validate sender, chat, thread and message before callbacks. Never redirect a failed report. |
-| Notifications | [service_status.py](service_status.py), [speed_reports.py](speed_reports.py) | General receives a startup summary once per boot after login. Speedtest receives measurements and Tracker operation summaries. Hardware and Alerts are reserved destinations. |
+| Notifications | [service_status.py](service_status.py), [speed_reports.py](speed_reports.py) | General receives a startup summary once per boot after login. Speedtest receives measurements and Tracker operation summaries. Hardware hosts the on-demand snapshot. Alerts is reserved. |
 | Speedtest Tracker | [tracker.py](tracker.py), [Compose template](speedtest/compose.json) | Local Compose project lcc-speedtest, dashboard at 127.0.0.1:8765 and SQLite history in a named volume. Provision locally before using Telegram controls. |
 | Service controller | [tracker_control.py](tracker_control.py), [controller/](controller/) | The bot requests fixed systemd operations via polkit. Root-owned helpers start an existing manual Tracker or stop it and check for other Docker consumers. The bot has no Docker socket access. |
 | Session timer | [intervals.py](intervals.py) | A confirmed interval selection queues a test immediately, then every 30 or 60 minutes from activation. The scoped token permits speedtests:run. |
@@ -35,10 +35,10 @@ These checks do not start Docker. Avoid Docker CLI queries when the socket could
 
 ## Deployment snapshot
 
-The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main both pointed to 81292fc at review. The observations below are a snapshot. Recheck them before acting.
+The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main both pointed to a9dc80b at review. The observations below are a snapshot. Recheck them before acting.
 
 - The user unit lcc.service was enabled and running. It loads Python from the checkout. The sample unit assumes ~/LCC. Verify the installed path before replacing it.
-- Docker Engine and its socket were restored to inactive with autostart disabled. Both LCC controller units were static and inactive between requests, as expected for oneshot units. Engine activity alone does not establish Tracker health or a running schedule.
+- Docker Engine and its socket were observed active with autostart disabled. Both LCC controller units were static and inactive between requests, as expected for oneshot units. Engine activity alone does not establish Tracker health or a running schedule.
 - Open WebUI and Open Terminal were both active. The owner uses these services to work. Do not stop or restart them during development. The owner-facing stop button is a separate, explicitly confirmed operation.
 - Keep secrets, pairing state, topic IDs and delivery markers under ~/.config/lcc outside Git. Never print their contents. Preserve this directory and the Tracker volume across upgrades.
 
@@ -51,7 +51,7 @@ The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main
 
 ## Verification and next work
 
-Run both offline suites from the checkout. The last baseline was 76 tests passing per interpreter on Python 3.12 and 3.14. Compose validation can skip if the plugin is missing.
+Run both offline suites from the checkout. The last baseline was 82 tests passing per interpreter on Python 3.12 and 3.14. Compose validation can skip if the plugin is missing.
 
 ```fish
 python3 -B -m unittest -v
@@ -65,6 +65,6 @@ Suggested next checks, subject to the owner's priorities:
 
 1. Verify timed delivery over a full interval and suspend/resume behavior in an approved test window.
 2. Review stale schedule hints, recovery after deleted panel messages and durable replay protection before expanding privileged controls.
-3. Historical jitter and packet loss were verified using results:read. Rolling statistics were verified against historical results. The owner confirmed the new Speedtest panel works. Verify the next scheduled notification. Keep hardware monitoring, profiles and automated alerts on the [roadmap](ROADMAP.md) until implemented.
+3. Historical jitter and packet loss were verified using results:read. Rolling statistics were verified against historical results. The owner confirmed the new Speedtest panel works. Verify the next scheduled notification. Hardware pinning and repeat updates were verified. The manual-only UI was deployed and both panels refreshed without sampling. The owner confirmed the manual measurement workflow in Control Center. Keep continuous monitoring, profiles and automated alerts on the [roadmap](ROADMAP.md) until implemented.
 
 After a deployment, update the review date, baseline revision, verified behavior and outstanding checks here. Record changes in [CHANGELOG.md](CHANGELOG.md). Keep private machine identifiers, screenshots and real measurement data out of this handoff.

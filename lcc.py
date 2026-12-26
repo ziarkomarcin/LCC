@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from topics import Reports, send
 from speed_reports import SpeedReports, latest, deliver
 import panel
-from control_center import ControlCenter, WorkspaceCenter
+from control_center import ControlCenter, WorkspaceCenter, HardwareCenter
 from workspace import workspace, local_status
 from intervals import timer
 from service_status import BootNotice
@@ -144,6 +144,12 @@ def run(preview=False):
     reports.center.restore()
     reports.ai = WorkspaceCenter(reports)
     reports.ai.restore()
+    reports.hardware = HardwareCenter(reports)
+    reports.hardware.restore()
+    if preview == "hardware":
+        reports.hardware.refresh()
+        reports.center.open()
+        return
     if preview == "workspace":
         workspace.refresh_api()
         reports.ai.open()
@@ -220,6 +226,8 @@ if __name__ == "__main__":
     try:
         if sys.argv[1:] == ["setup"]:
             sys.exit(setup())
+        if sys.argv[1:] == ["hardware"]:
+            sys.exit(run(preview="hardware"))
         if sys.argv[1:] == ["workspace"]:
             sys.exit(run(preview="workspace"))
         if sys.argv[1:] == ["menu"]:
@@ -227,7 +235,7 @@ if __name__ == "__main__":
         if sys.argv[1:] == ["preview-speedtest"]:
             sys.exit(run(preview=True))
         if sys.argv[1:]:
-            sys.exit("Usage: python3 lcc.py [setup|preview-speedtest|menu|workspace]")
+            sys.exit("Usage: python3 lcc.py [setup|preview-speedtest|menu|workspace|hardware]")
         run()
     except KeyboardInterrupt:
         sys.exit(0)

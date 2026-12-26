@@ -28,3 +28,5 @@ panel-*.json
 ai-panel-*.json
 
 results.token
+
+hardware-panel-*.json

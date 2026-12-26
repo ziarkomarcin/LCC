@@ -1,5 +1,6 @@
 """Tracker controls for the paired owner."""
 from http.client import HTTPException
+import time
 from intervals import timer
 from workspace import workspace
 from tracker_control import starter, stopper
@@ -17,6 +18,8 @@ def callback(query, owner, reports):
     if not isinstance(action, str) or not query.get("id"):
         return
     center = reports.center
+    if action == "hw:measure" and reports.hardware.matches(query["message"]):
+        center = reports.hardware
     if action.startswith("ai:") and reports.ai.matches(query["message"]):
         center = reports.ai
     if not center.matches(query["message"]):
@@ -50,6 +53,25 @@ def callback(query, owner, reports):
             reports.center.show("home")
         return
     workspace.pending = None
+    if action == "hw:open":
+        reports.api.call("answerCallbackQuery", callback_query_id=query["id"])
+        center.hardware_view()
+        return
+    if action == "hw:measure":
+        now = time.monotonic()
+        if now < getattr(reports.hardware, "next_read", 0):
+            text = "Odczekaj kilka sekund przed kolejnym odczytem."
+        else:
+            reports.hardware.next_read = now + 5
+            try:
+                result = reports.hardware.refresh(measure=True)
+                if center is reports.center:
+                    center.hardware_view(result)
+                text = "Pomiar zakończony."
+            except (HTTPException, OSError, ValueError, KeyError):
+                text = "Sprawdź przypisanie tematu Hardware i dostępność panelu."
+        reports.api.call("answerCallbackQuery", callback_query_id=query["id"], text=text)
+        return
     if action == "tracker:open" or action.startswith("tracker:go:"):
         stopper.pending = None
         starter.handle(query, owner, reports)

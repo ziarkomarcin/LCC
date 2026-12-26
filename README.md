@@ -143,3 +143,9 @@ After a confirmed AI Workspace start, LCC waits up to 60 seconds for Open WebUI 
 Start Tracker in manual mode and open Speedtest in Control Center. **Wykonaj test** requests one test after a single-use 60-second confirmation. It leaves the session schedule unchanged and requires 90 seconds of separation from LCC requests and the next scheduled run. The normal reporter delivers the result to Speedtest when enabled.
 
 **Statystyki** reads Tracker results on demand using results:read. It shows arithmetic means for download, upload and ping over rolling 24-hour and 7-day windows. The percentage compares the latest download to the mean of earlier samples within that window. Only completed samples with a timezone-aware Ookla timestamp and valid metrics count. LCC reads at most six pages of 100 results and rejects incomplete pagination. Telegram messages remain the human-readable history.
+
+## On-demand Hardware Monitor
+
+After /topics and /test_reports, run `python3 -I -B lcc.py hardware` once from the checkout. This pins an idle panel in the existing Hardware topic and refreshes Control Center. Open Hardware inside Control Center without sampling. Only “Wykonaj pomiar” takes a single snapshot. From Control Center the same result appears in both pinned panels. From Hardware only that topic updates. Both buttons share a five-second cooldown. The timestamp identifies the last snapshot. No background sensor loop runs.
+
+Linux /proc supplies CPU utilization over a short sample, available memory and uptime. CPU frequency is the mean of available scaling_cur_freq readings. Disk usage covers the root filesystem. hwmon support includes k10temp, coretemp, NVMe and yogafan. NVIDIA readings require one recognized active NVIDIA DRM card and /usr/bin/nvidia-smi. Suspended or unknown runtime states skip that command. Missing sensors do not imply zero load. The power figure is GPU power only.

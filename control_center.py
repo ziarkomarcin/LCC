@@ -5,6 +5,7 @@ import os
 import tempfile
 
 from intervals import timer
+from hardware import snapshot
 from speed_stats import summary as speed_summary
 from workspace import workspace, local_status
 from service_status import tracker_status
@@ -16,6 +17,9 @@ def button(label, action):
     return {"text": label, "callback_data": action}
 
 
+MEASURE = button("▶ Wykonaj pomiar", "hw:measure")
+HW_IDLE = ("🖥 <b>Hardware Monitor</b>\n\nPomiar tylko na żądanie. "
+           "Po jednym odczycie czujników pomiar się kończy.")
 HOME = button("🏠 Menu główne", "lcc:home")
 BACK = button("⬅️ Wstecz", "lcc:speed")
 
@@ -113,8 +117,12 @@ class ControlCenter:
                     + "\n\n" + local_status())
             rows = [[button("🟢 Włącz Tracker", "tracker:open"), button("🔴 Wyłącz Tracker", "off:open")],
                     [button("🌐 Speedtest", "lcc:speed"), button("🕒 Harmonogram", "lcc:time")],
+                    [button("🖥 Hardware", "hw:open")],
                     [button("🤖 AI Workspace", "ai:show"), button("🔄 Odśwież", "lcc:home")]]
         self.edit(view, text + datetime.now().strftime("\n\nAktualizacja · %H:%M:%S"), rows)
+
+    def hardware_view(self, result=None):
+        self.edit("hardware", result or HW_IDLE, [[MEASURE], [HOME]])
 
     def ai_view(self, confirm=None):
         status = local_status()
@@ -147,3 +155,26 @@ class WorkspaceCenter(ControlCenter):
 
     def show(self, view):
         self.ai_view()
+
+
+class HardwareCenter(ControlCenter):
+    """Reuse the explicitly bound Hardware thread and never fall back to General."""
+    slug = "hardware-panel"
+    slot = "hardware_thread"
+
+    def refresh(self, *, measure=False):
+        if not self.reports.load():
+            raise ValueError("Topics disabled")
+        thread = self.reports.ids.get("hardware")
+        if not thread or thread in (self.reports.panel_thread, self.reports.ai_thread):
+            raise ValueError("Missing or reserved Hardware destination")
+        if thread != self.thread:
+            self.thread = self.reports.hardware_thread = thread
+            self.message = None
+        first = self.message is None
+        result = snapshot() if measure else HW_IDLE
+        self.edit("hardware", result, [[MEASURE]])
+        if first:
+            self.api.call("pinChatMessage", chat_id=self.owner, message_id=self.message,
+                          disable_notification=True)
+        return result

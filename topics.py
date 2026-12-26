@@ -20,7 +20,7 @@ class Reports:
         self.api = api
         self.owner = owner
         self.directory = Path(directory)
-        self.panel_thread = self.ai_thread = None
+        self.panel_thread = self.ai_thread = self.hardware_thread = None
         self.path = None
         self.ids = {}
 
@@ -40,7 +40,7 @@ class Reports:
     def bind(self, key, thread):
         if key not in NAMES or type(thread) is not int or thread <= 0:
             raise ValueError("Invalid destination")
-        if thread in (self.panel_thread, self.ai_thread):
+        if thread in (self.panel_thread, self.ai_thread) or (key != "hardware" and thread == self.hardware_thread):
             raise ValueError("Reserved panel topic")
         updated = {**self.ids, key: thread}
         if len(set(updated.values())) != len(updated):
