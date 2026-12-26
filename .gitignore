@@ -26,3 +26,5 @@ startup.last
 panel-*.json
 
 ai-panel-*.json
+
+results.token

@@ -62,7 +62,7 @@ Utrata pakietów | **Packet loss:** brak danych
 
 Serwer | **Server:** Example ISP
 
-The legacy endpoint omits jitter and packet loss. It exposes only the newest result, so downtime can cause missed reports. A lost acknowledgement can cause duplicate delivery. See [security limitations](../SECURITY.md).
+The legacy endpoint omits jitter and packet loss. Before sending, result_metrics.py optionally retrieves ping.jitter in milliseconds and packetLoss in percent for that exact result using the read-only API token. The discovery endpoint exposes only the newest result, so downtime can cause missed reports. A lost acknowledgement can cause duplicate delivery. See [security limitations](../SECURITY.md).
 
 ## Verify and troubleshoot
 

@@ -40,3 +40,5 @@ The stop operation uses independent single-use confirmation, cancels the LCC tim
 Control Center buttons require the stored message and topic in the paired private chat. Topic bindings exclude that destination. Treat panel metadata as private and preserve it across upgrades.
 
 AI Workspace uses fixed user systemd start and stop arguments, never a shell or the dev function. Confirmation expires after 60 seconds and is consumed once. The existing services retain their own network and authentication policies. The bot reads no workspace credentials and sends no application response bodies to Telegram. OpenAI reachability uses an unauthenticated GET to /v1/models.
+
+Use a separate results:read token in results.token (0600). The client limits responses to 64 KiB, checks the connected loopback listener against Linux /proc/net/tcp for a root-owned socket and never follows redirects. This check is not cryptographic authentication. Missing or incompatible listener metadata disables enrichment. Do not expose raw API responses, which may contain network identifiers.

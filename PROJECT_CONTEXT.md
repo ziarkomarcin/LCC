@@ -1,6 +1,6 @@
 # Legion Control Center · Project context
 
-Last reviewed on 2026-12-24 against [6ee6860](https://github.com/ziarkomarcin/LCC/commit/6ee6860). The bot identifies itself as `0.3.1-preview`. AI Workspace is included in this commit and listed under Unreleased. Check Git history for subsequent changes.
+Last reviewed on 2026-12-26 against [a5adb3c](https://github.com/ziarkomarcin/LCC/commit/a5adb3c) plus local reporting changes. The bot identifies itself as `0.3.1-preview`. AI Workspace is included in this commit and listed under Unreleased. Check Git history for subsequent changes.
 
 ## Start a session
 
@@ -35,10 +35,10 @@ These checks do not start Docker. Avoid Docker CLI queries when the socket could
 
 ## Deployment snapshot
 
-The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main both pointed to 6ee6860 at review. The observations below are a snapshot. Recheck them before acting.
+The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main both pointed to a5adb3c at review. The observations below are a snapshot. Recheck them before acting.
 
 - The user unit lcc.service was enabled and running. It loads Python from the checkout. The sample unit assumes ~/LCC. Verify the installed path before replacing it.
-- Docker Engine and its socket were running with autostart disabled. Both LCC controller units were static and inactive between requests, as expected for oneshot units. Engine activity alone does not establish Tracker health or a running schedule.
+- Docker Engine and its socket were restored to inactive with autostart disabled. Both LCC controller units were static and inactive between requests, as expected for oneshot units. Engine activity alone does not establish Tracker health or a running schedule.
 - Open WebUI and Open Terminal were both active. The owner uses these services to work. Do not stop or restart them during development. The owner-facing stop button is a separate, explicitly confirmed operation.
 - Keep secrets, pairing state, topic IDs and delivery markers under ~/.config/lcc outside Git. Never print their contents. Preserve this directory and the Tracker volume across upgrades.
 
@@ -47,11 +47,11 @@ The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main
 - **Code and running processes differ.** A Git update does not reload the bot. A checkout change affects its next start. Restarting lcc.service clears the in-memory timer, outstanding confirmations and pending browser launch. Warn the owner before disrupting a session.
 - **Two schedulers exist.** Use Tracker manual mode for Telegram intervals. Local tracker.py on uses fixed hourly clock boundaries. Do not combine them. Stopping a session timer leaves Tracker available. Stopping Tracker may interrupt a measurement.
 - **Controller updates are separate.** Review [the installer](controller/install.sh) and the system policy before privileged installation. A bot restart does not update root-owned copies. Keep autostart unchanged without explicit approval.
-- **Delivery is best effort.** The legacy endpoint exposes only the latest result. Downtime can skip results. Missing jitter and packet loss are displayed as unavailable. A missing acknowledgement can cause duplicate delivery.
+- **Delivery is best effort.** The legacy endpoint exposes only the latest result. Downtime can skip results. [result_metrics.py](result_metrics.py) enriches the selected result at delivery. Missing jitter and packet loss are displayed as unavailable. A missing acknowledgement can cause duplicate delivery.
 
 ## Verification and next work
 
-Run both offline suites from the checkout. The last baseline was 64 tests passing per interpreter on Python 3.12 and 3.14. Compose validation can skip if the plugin is missing.
+Run both offline suites from the checkout. The last baseline was 70 tests passing per interpreter on Python 3.12 and 3.14. Compose validation can skip if the plugin is missing.
 
 ```fish
 python3 -B -m unittest -v
@@ -65,6 +65,6 @@ Suggested next checks, subject to the owner's priorities:
 
 1. Verify timed delivery over a full interval and suspend/resume behavior in an approved test window.
 2. Review stale schedule hints, recovery after deleted panel messages and durable replay protection before expanding privileged controls.
-3. Evaluate scoped results access for jitter and packet loss. Keep hardware monitoring, profiles and automated alerts on the [roadmap](ROADMAP.md) until implemented.
+3. Historical jitter and packet loss were verified using results:read. Verify the next scheduled notification. Keep hardware monitoring, profiles and automated alerts on the [roadmap](ROADMAP.md) until implemented.
 
 After a deployment, update the review date, baseline revision, verified behavior and outstanding checks here. Record changes in [CHANGELOG.md](CHANGELOG.md). Keep private machine identifiers, screenshots and real measurement data out of this handoff.

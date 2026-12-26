@@ -9,6 +9,7 @@ import tempfile
 import time
 from zoneinfo import ZoneInfo
 from intervals import timer
+from result_metrics import enrich
 
 
 def latest():
@@ -54,7 +55,10 @@ def render(row):
             limit = 100 if key == "packetLoss" else 1e9
             if type(value) not in (int, float) or not 0 <= value <= limit or not math.isfinite(value):
                 raise ValueError("Invalid metric")
-            number = f"{value:.2f}".rstrip("0").rstrip(".")
+            precision = 3 if key in ("jitter", "packetLoss") else 2
+            number = f"{value:.{precision}f}".rstrip("0").rstrip(".")
+            if value > 0 and number == "0":
+                number = "&lt;0.001" if precision == 3 else "&lt;0.01"
             lines.append(f"{label} {number} {unit}")
 
         server = row.get("server_name")
@@ -85,6 +89,7 @@ def schedule(directory, now=None):
 
 
 def deliver(reports, row):
+    row = enrich(row, reports.directory)
     body = render(row)[1] + "\n\n" + schedule(reports.directory)
     if not reports.load():
         raise ValueError("Topics disabled")
