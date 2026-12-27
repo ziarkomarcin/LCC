@@ -1,0 +1,22 @@
+[Unit]
+Description=LCC one-shot NVMe health read
+
+[Service]
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/lcc-disk-smart.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=null
+RuntimeMaxSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+RestrictSUIDSGID=yes
+DevicePolicy=closed
+DeviceAllow=/dev/nvme0 rw
+CapabilityBoundingSet=CAP_SYS_ADMIN
+UMask=0077

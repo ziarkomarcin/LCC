@@ -149,3 +149,9 @@ Start Tracker in manual mode and open Speedtest in Control Center. **Wykonaj tes
 After /topics and /test_reports, run `python3 -I -B lcc.py hardware` once from the checkout. This pins an idle panel in the existing Hardware topic and refreshes Control Center. Open Hardware inside Control Center without sampling. Only “Wykonaj pomiar” takes a single snapshot. From Control Center the same result appears in both pinned panels. From Hardware only that topic updates. Both buttons share a five-second cooldown. The timestamp identifies the last snapshot. No background sensor loop runs.
 
 Linux /proc supplies CPU utilization over a short sample, available memory and uptime. CPU frequency is the mean of available scaling_cur_freq readings. Disk usage covers the root filesystem. hwmon support includes k10temp, coretemp, NVMe and yogafan. NVIDIA readings require one recognized active NVIDIA DRM card and /usr/bin/nvidia-smi. Suspended or unknown runtime states skip that command. Missing sensors do not imply zero load. The power figure is GPU power only.
+
+## Disk Health preview
+
+Open Disk Health in Control Center and press Wykonaj odczyt. Opening the view does not sample the drive. Each request reads the nvme0 model, firmware, composite temperature and nvme0n1 namespace size from sysfs. Requests share a five-second cooldown. No self-test or benchmark runs.
+
+SMART status remains unknown without the optional local provider. On a single-controller Linux host with smartctl, review the helper and units, then run `sudo ./controller/install-disk.sh` as the bot owner. This enables lcc-disk.socket at boot. To stop accepting requests run `sudo systemctl disable --now lcc-disk.socket`. The [NVMe health log](https://manpages.debian.org/experimental/libnvme-dev/nvme_smart_log-libnvme3.2.en.html) reports estimated endurance used, which can exceed 100%. Each reported data unit represents 512,000 bytes. A clear critical warning mask does not guarantee drive health.

@@ -53,6 +53,18 @@ def callback(query, owner, reports):
             reports.center.show("home")
         return
     workspace.pending = None
+    if action in ("disk:open", "disk:read"):
+        measure = action == "disk:read"
+        now = time.monotonic()
+        if measure and now < getattr(center, "next_disk", 0):
+            reports.api.call("answerCallbackQuery", callback_query_id=query["id"],
+                             text="Odczekaj kilka sekund przed kolejnym odczytem.")
+            return
+        if measure:
+            center.next_disk = now + 5
+        reports.api.call("answerCallbackQuery", callback_query_id=query["id"])
+        center.disk_view(measure)
+        return
     if action == "hw:open":
         reports.api.call("answerCallbackQuery", callback_query_id=query["id"])
         center.hardware_view()

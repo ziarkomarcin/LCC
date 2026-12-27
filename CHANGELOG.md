@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added manual Disk Health in Control Center for nvme0. SMART counters require a separate provider via an optional systemd socket.
 - Added a Hardware view in Control Center and a manual measurement button in both panels. Opening either panel takes no readings. The owner-only snapshot includes CPU, RAM, root storage, temperatures, fan speeds, uptime and optional active NVIDIA telemetry.
 - Added confirmed single tests and rolling 24-hour and 7-day statistics in the Speedtest panel.
 - Enrich Telegram speed reports with per-result jitter and packet loss using a dedicated read-only Tracker token.

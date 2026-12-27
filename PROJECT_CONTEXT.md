@@ -1,6 +1,6 @@
 # Legion Control Center · Project context
 
-Last reviewed on 2026-12-26 against [a9dc80b](https://github.com/ziarkomarcin/LCC/commit/a9dc80b) plus local Hardware Monitor changes. The bot identifies itself as `0.3.1-preview`. AI Workspace is included in this commit and listed under Unreleased. Check Git history for subsequent changes.
+Last reviewed on 2026-12-27 against [b4c6452](https://github.com/ziarkomarcin/LCC/commit/b4c6452) plus local Disk Health changes. The bot identifies itself as `0.3.1-preview`. AI Workspace is included in this commit and listed under Unreleased. Check Git history for subsequent changes.
 
 ## Start a session
 
@@ -35,7 +35,7 @@ These checks do not start Docker. Avoid Docker CLI queries when the socket could
 
 ## Deployment snapshot
 
-The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main both pointed to a9dc80b at review. The observations below are a snapshot. Recheck them before acting.
+The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main both pointed to b4c6452 at review. The observations below are a snapshot. Recheck them before acting.
 
 - The user unit lcc.service was enabled and running. It loads Python from the checkout. The sample unit assumes ~/LCC. Verify the installed path before replacing it.
 - Docker Engine and its socket were observed active with autostart disabled. Both LCC controller units were static and inactive between requests, as expected for oneshot units. Engine activity alone does not establish Tracker health or a running schedule.
@@ -51,7 +51,7 @@ The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main
 
 ## Verification and next work
 
-Run both offline suites from the checkout. The last baseline was 82 tests passing per interpreter on Python 3.12 and 3.14. Compose validation can skip if the plugin is missing.
+Run both offline suites from the checkout. The last baseline was 86 tests passing per interpreter on Python 3.12 and 3.14. Compose validation can skip if the plugin is missing.
 
 ```fish
 python3 -B -m unittest -v
@@ -60,6 +60,8 @@ git diff --check
 ```
 
 Live checks covered Telegram pairing, pinned navigation, report receipt, Tracker controls, local AI health and Firefox launch. AI shutdown was tested with mocks. Avoid interrupting the owner's session to test it.
+
+Disk Health was deployed from the feature branch. The owner-only socket is enabled, live SMART counters were verified and the Telegram menu was refreshed. The owner approved publication after rollout.
 
 Suggested next checks, subject to the owner's priorities:
 

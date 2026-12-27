@@ -11,7 +11,7 @@ Versions describe milestones. The v0.3.0 preview includes early controller and T
 | 0.4.0 | Restricted controller for Docker Engine and socket, dependency checks | Start and guarded shutdown prototype |
 | 0.5.0 | Manage explicitly selected Compose services and preserve unrelated workloads | Planned |
 | 0.6.0 | Speedtest Tracker, history, alerts and daily summaries | Manual measurement and Telegram delivery verified, scheduling checks pending |
-| 0.7.0 | On-demand hardware, temperature and network observations | Hardware snapshot preview, network pending |
+| 0.7.0 | On-demand hardware, temperature and network observations | Hardware and Disk Health previews, SMART deployed, network pending |
 | 0.8.0 | Battery monitoring and alerts | Planned |
 | 0.9.0 | Profiles, automation and suspend/resume handling | Planned |
 | 1.0.0 | Stable installer, upgrade and recovery documentation | Planned |

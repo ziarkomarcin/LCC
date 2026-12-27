@@ -6,6 +6,7 @@ import tempfile
 
 from intervals import timer
 from hardware import snapshot
+import disk_health
 from speed_stats import summary as speed_summary
 from workspace import workspace, local_status
 from service_status import tracker_status
@@ -117,9 +118,14 @@ class ControlCenter:
                     + "\n\n" + local_status())
             rows = [[button("🟢 Włącz Tracker", "tracker:open"), button("🔴 Wyłącz Tracker", "off:open")],
                     [button("🌐 Speedtest", "lcc:speed"), button("🕒 Harmonogram", "lcc:time")],
-                    [button("🖥 Hardware", "hw:open")],
+                    [button("🖥 Hardware", "hw:open"), button("💽 Disk Health", "disk:open")],
                     [button("🤖 AI Workspace", "ai:show"), button("🔄 Odśwież", "lcc:home")]]
         self.edit(view, text + datetime.now().strftime("\n\nAktualizacja · %H:%M:%S"), rows)
+
+    def disk_view(self, measure=False):
+        text = (disk_health.snapshot() if measure else disk_health.TITLE
+                + "\n\nJednorazowy odczyt na żądanie. Bez testu obciążenia.")
+        self.edit("disk", text, [[button("🔄 Wykonaj odczyt", "disk:read")], [HOME]])
 
     def hardware_view(self, result=None):
         self.edit("hardware", result or HW_IDLE, [[MEASURE], [HOME]])
