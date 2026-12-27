@@ -4,7 +4,7 @@
 
 1. Network Monitor preview published.
 2. Maintain GitHub Actions checks for Python 3.12–3.14.
-3. Portfolio README, original logo, architecture diagram and reviewed screenshots.
+3. Review the Duo README and architecture diagram, then add privacy-reviewed screenshots.
 
 Defer additional modules and profiles until these priorities are reviewed.
 

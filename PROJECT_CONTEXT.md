@@ -1,6 +1,6 @@
 # Legion Control Center · Project context
 
-Last reviewed on 2026-12-27 against [fb855d7](https://github.com/ziarkomarcin/LCC/commit/fb855d7) plus local CI changes. The bot identifies itself as `0.3.1-preview`. AI Workspace is included in this commit and listed under Unreleased. Check Git history for subsequent changes.
+Last reviewed on 2026-12-27 against [7f2d462](https://github.com/ziarkomarcin/LCC/commit/7f2d462) plus local Duo branding and documentation. The bot identifies itself as `0.3.1-preview`. AI Workspace is included in this commit and listed under Unreleased. Check Git history for subsequent changes.
 
 ## Start a session
 
@@ -35,7 +35,7 @@ These checks do not start Docker. Avoid Docker CLI queries when the socket could
 
 ## Deployment snapshot
 
-The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main both pointed to fb855d7 at review. The observations below are a snapshot. Recheck them before acting.
+The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main both pointed to 7f2d462 at review. The observations below are a snapshot. Recheck them before acting.
 
 - The user unit lcc.service was enabled and running. It loads Python from the checkout. The sample unit assumes ~/LCC. Verify the installed path before replacing it.
 - Docker Engine and its socket were observed active with autostart disabled. Both LCC controller units were static and inactive between requests, as expected for oneshot units. Engine activity alone does not establish Tracker health or a running schedule.
@@ -66,6 +66,8 @@ Disk Health was deployed from the feature branch. The owner-only socket is enabl
 Network Monitor was deployed from the feature branch. Live Wi-Fi and IPv4 probes succeeded with NoNewPrivileges. Owner approved publication after Telegram rollout. Ethernet and VPN paths remain unverified.
 
 CI runs on pushes and pull requests targeting main. Check hosted results with `gh run list --workflow ci.yml`.
+
+Duo assets live in assets/brand. The README uses the rendered banner and a Mermaid architecture diagram. Module instructions live in docs/setup.md. Telegram avatar installation is pending. The first hosted CI run passed on all three Python versions.
 
 Suggested next checks, subject to the owner's priorities:
 

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Reorganized the project overview around common tasks and moved setup details to docs/setup.md.
+- Added Duo brand assets, a README banner and the main branch CI badge.
 - Added a GitHub Actions matrix for Python 3.12–3.14, syntax checks and selected Ruff rules.
 - Added manual IPv4 diagnostics, Wi-Fi details and interface counters in Control Center.
 - Added manual Disk Health in Control Center for nvme0. SMART counters require a separate provider via an optional systemd socket.

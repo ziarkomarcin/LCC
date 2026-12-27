@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="400" viewBox="0 0 1600 400" role="img">
+<title>LCC — Legion Control Center</title>
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#154578" stroke-width="1.5"/></pattern>
+<linearGradient id="fade"><stop stop-color="#030718" stop-opacity=".1"/><stop offset=".35" stop-color="#030718" stop-opacity=".93"/><stop offset=".65" stop-color="#030718" stop-opacity=".93"/><stop offset="1" stop-color="#030718" stop-opacity=".1"/></linearGradient>
+<path id="c" d="M0 26L26 0H186L212 26V50H157V43H55V101H157V94H212V118L186 144H26L0 118Z"/>
+</defs>
+<rect width="1600" height="400" fill="#030718"/>
+<rect width="1600" height="400" fill="url(#grid)"/>
+<rect width="1600" height="400" fill="url(#fade)"/>
+<g transform="translate(300 72)"><path fill="#0095FF" d="M66 4H224L248 28 224 52H86L52 86V170L86 204H224L248 228 224 252H66L4 190V66Z"/>
+<path fill="#00F5FF" d="M96 72H214L186 100H108L100 108V148L108 156H186L214 184H96L72 160V96Z"/>
+<path fill="#FFFFFF" d="M118 108H134V132H160V148H118Z"/></g>
+<g fill="white" transform="translate(640 100)">
+<path d="M0 0H55V101H176V144H0Z"/>
+<use href="#c" x="202"/><use href="#c" x="440"/>
+</g>
+<text x="966" y="302" text-anchor="middle" fill="white" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="32" letter-spacing="10">LEGION CONTROL CENTER</text>
+</svg>

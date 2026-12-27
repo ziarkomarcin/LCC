@@ -14,7 +14,7 @@ flowchart LR
 
 ## First setup
 
-1. Follow [pairing and topic setup](../README.md#quick-start-on-cachyos). Run one bot process per token. Verify /ping, /topics and /test_reports in the paired private chat.
+1. Follow [pairing and topic setup](setup.md#quick-start-on-cachyos). Run one bot process per token. Verify /ping, /topics and /test_reports in the paired private chat.
 2. Install Docker Engine and the Compose plugin separately. Check existing workloads and restart policies before starting the engine. From the repository root, run `python3 -I -B tracker.py init` once as the normal user. Enter the dashboard password only in a private terminal.
 3. Follow the session steps below. Sign in at [the local dashboard](http://127.0.0.1:8765/admin/login) with the initial account `admin@example.com` and your chosen password.
 4. Enable notifications with `touch ~/.config/lcc/speedtest.enabled`. This persists across bot restarts. An existing latest result may be sent immediately. Remove only this marker to disable automatic delivery.
@@ -88,7 +88,7 @@ Open /menu and choose Harmonogram. The CLI records successful mode changes in ~/
 
 ## Start a Telegram interval
 
-With Tracker in manual mode and the [scoped token configured](../README.md#telegram-panel-and-session-schedules), choose Harmonogram, then 30 or 60 minutes. The bot submits an immediate POST to /api/v1/speedtests/run. HTTP 201 means queued. The regular result reporter handles completion. During a cycle the next run shown is relative to the original button press. Stop with Wyłącz cykl LCC. Restarting the bot also clears the cycle. This leaves local Compose scheduling unchanged.
+With Tracker in manual mode and the [scoped token configured](setup.md#telegram-panel-and-session-schedules), choose Harmonogram, then 30 or 60 minutes. The bot submits an immediate POST to /api/v1/speedtests/run. HTTP 201 means queued. The regular result reporter handles completion. During a cycle the next run shown is relative to the original button press. Stop with Wyłącz cykl LCC. Restarting the bot also clears the cycle. This leaves local Compose scheduling unchanged.
 
 ## Login notifications
 
