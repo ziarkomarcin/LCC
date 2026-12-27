@@ -1,5 +1,13 @@
 # LCC roadmap
 
+## Current priorities
+
+1. Manual Network Monitor preview, then validate the Telegram workflow.
+2. GitHub Actions for offline tests across Python 3.12–3.14.
+3. Portfolio README, original logo, architecture diagram and reviewed screenshots.
+
+Defer additional modules and profiles until these priorities are reviewed.
+
 Versions describe milestones. The v0.3.0 preview includes early controller and Tracker features from later milestones. Release publication is tracked separately.
 
 | Version | Scope | Status |
@@ -11,7 +19,7 @@ Versions describe milestones. The v0.3.0 preview includes early controller and T
 | 0.4.0 | Restricted controller for Docker Engine and socket, dependency checks | Start and guarded shutdown prototype |
 | 0.5.0 | Manage explicitly selected Compose services and preserve unrelated workloads | Planned |
 | 0.6.0 | Speedtest Tracker, history, alerts and daily summaries | Manual measurement and Telegram delivery verified, scheduling checks pending |
-| 0.7.0 | On-demand hardware, temperature and network observations | Hardware and Disk Health previews, SMART deployed, network pending |
+| 0.7.0 | On-demand hardware, temperature and network observations | Hardware and Disk Health previews, SMART deployed, manual network preview |
 | 0.8.0 | Battery monitoring and alerts | Planned |
 | 0.9.0 | Profiles, automation and suspend/resume handling | Planned |
 | 1.0.0 | Stable installer, upgrade and recovery documentation | Planned |

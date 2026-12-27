@@ -53,6 +53,18 @@ def callback(query, owner, reports):
             reports.center.show("home")
         return
     workspace.pending = None
+    if action in ("net:open", "net:read"):
+        measure = action == "net:read"
+        now = time.monotonic()
+        if measure and now < getattr(center, "next_network", 0):
+            reports.api.call("answerCallbackQuery", callback_query_id=query["id"],
+                             text="Odczekaj 10 sekund między pomiarami.")
+            return
+        if measure:
+            center.next_network = now + 10
+        reports.api.call("answerCallbackQuery", callback_query_id=query["id"])
+        center.network_view(measure)
+        return
     if action in ("disk:open", "disk:read"):
         measure = action == "disk:read"
         now = time.monotonic()

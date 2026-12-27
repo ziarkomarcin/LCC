@@ -155,3 +155,9 @@ Linux /proc supplies CPU utilization over a short sample, available memory and u
 Open Disk Health in Control Center and press Wykonaj odczyt. Opening the view does not sample the drive. Each request reads the nvme0 model, firmware, composite temperature and nvme0n1 namespace size from sysfs. Requests share a five-second cooldown. No self-test or benchmark runs.
 
 SMART status remains unknown without the optional local provider. On a single-controller Linux host with smartctl, review the helper and units, then run `sudo ./controller/install-disk.sh` as the bot owner. This enables lcc-disk.socket at boot. To stop accepting requests run `sudo systemctl disable --now lcc-disk.socket`. The [NVMe health log](https://manpages.debian.org/experimental/libnvme-dev/nvme_smart_log-libnvme3.2.en.html) reports estimated endurance used, which can exceed 100%. Each reported data unit represents 512,000 bytes. A clear critical warning mask does not guarantee drive health.
+
+## Network Monitor preview
+
+Open Network Monitor in Control Center and choose Wykonaj diagnostykę. No probes run on opening the view. Each request uses iproute2 to select the IPv4 path to Cloudflare, reads interface counters (which can reset), and optionally uses iw for Wi-Fi link details. TX rate is a radio link rate, not measured internet throughput.
+
+The bot runs three ICMP probes per destination via iputils ping (gateway if available, Cloudflare and Google). Missing replies can reflect filtering. The getent lookup of example.org includes local caching and process startup. A ten-second cooldown limits requests. Speedtest opens a separate menu without launching a bandwidth test.

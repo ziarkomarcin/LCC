@@ -7,6 +7,7 @@ import tempfile
 from intervals import timer
 from hardware import snapshot
 import disk_health
+import network_monitor
 from speed_stats import summary as speed_summary
 from workspace import workspace, local_status
 from service_status import tracker_status
@@ -119,8 +120,16 @@ class ControlCenter:
             rows = [[button("🟢 Włącz Tracker", "tracker:open"), button("🔴 Wyłącz Tracker", "off:open")],
                     [button("🌐 Speedtest", "lcc:speed"), button("🕒 Harmonogram", "lcc:time")],
                     [button("🖥 Hardware", "hw:open"), button("💽 Disk Health", "disk:open")],
+                    [button("📡 Network Monitor", "net:open")],
                     [button("🤖 AI Workspace", "ai:show"), button("🔄 Odśwież", "lcc:home")]]
         self.edit(view, text + datetime.now().strftime("\n\nAktualizacja · %H:%M:%S"), rows)
+
+    def network_view(self, measure=False):
+        text = (network_monitor.snapshot() if measure else network_monitor.TITLE
+                + "\n\nSprawdź łącze, ping do bramy, Cloudflare i Google oraz rozwiązywanie nazw. "
+                  "Pomiar jednorazowy. Brak odpowiedzi może oznaczać blokadę ICMP.")
+        self.edit("network", text, [[button("📡 Wykonaj diagnostykę", "net:read")],
+                                    [button("🌐 Speedtest", "lcc:speed"), HOME]])
 
     def disk_view(self, measure=False):
         text = (disk_health.snapshot() if measure else disk_health.TITLE
