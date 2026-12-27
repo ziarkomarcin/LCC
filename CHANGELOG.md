@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added a GitHub Actions matrix for Python 3.12–3.14, syntax checks and selected Ruff rules.
 - Added manual IPv4 diagnostics, Wi-Fi details and interface counters in Control Center.
 - Added manual Disk Health in Control Center for nvme0. SMART counters require a separate provider via an optional systemd socket.
 - Added a Hardware view in Control Center and a manual measurement button in both panels. Opening either panel takes no readings. The owner-only snapshot includes CPU, RAM, root storage, temperatures, fan speeds, uptime and optional active NVIDIA telemetry.

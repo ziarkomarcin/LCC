@@ -161,3 +161,7 @@ SMART status remains unknown without the optional local provider. On a single-co
 Open Network Monitor in Control Center and choose Wykonaj diagnostykę. No probes run on opening the view. Each request uses iproute2 to select the IPv4 path to Cloudflare, reads interface counters (which can reset), and optionally uses iw for Wi-Fi link details. TX rate is a radio link rate, not measured internet throughput.
 
 The bot runs three ICMP probes per destination via iputils ping (gateway if available, Cloudflare and Google). Missing replies can reflect filtering. The getent lookup of example.org includes local caching and process startup. A ten-second cooldown limits requests. Speedtest opens a separate menu without launching a bandwidth test.
+
+## Continuous integration
+
+[CI runs](https://github.com/ziarkomarcin/LCC/actions/workflows/ci.yml) check Python syntax and run the offline unit suite on Python 3.12, 3.13 and 3.14 on Ubuntu. The 3.14 job also runs selected Ruff checks. Pushes, pull requests targeting main and manual dispatch trigger the workflow. Jobs use read-only repository access and require no bot credentials. Live Telegram and host integration checks remain separate.

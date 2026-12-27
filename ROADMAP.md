@@ -2,8 +2,8 @@
 
 ## Current priorities
 
-1. Manual Network Monitor preview, then validate the Telegram workflow.
-2. GitHub Actions for offline tests across Python 3.12–3.14.
+1. Network Monitor preview published.
+2. Maintain GitHub Actions checks for Python 3.12–3.14.
 3. Portfolio README, original logo, architecture diagram and reviewed screenshots.
 
 Defer additional modules and profiles until these priorities are reviewed.
@@ -35,7 +35,7 @@ The owner confirmed pairing, /ping, /status, /topics and /test_reports. Repeat c
 
 ## Before system control
 
-Fix checkout discovery and validate login behavior only after approval. Test idle pairing expiry, suspend, repeated updates, malformed state, API failures and throttling. Add offline GitHub Actions checks. Require confirmation for potentially destructive operations. Keep future local and Telegram interfaces behind the same controller.
+Fix checkout discovery and validate login behavior only after approval. Test idle pairing expiry, suspend, repeated updates, malformed state, API failures and throttling. Require confirmation for potentially destructive operations. Keep future local and Telegram interfaces behind the same controller.
 
 ## Operating targets
 
