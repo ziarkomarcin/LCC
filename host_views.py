@@ -1,4 +1,5 @@
 """Read-only local storage and Docker cgroup snapshots."""
+from meters import bar
 from pathlib import Path
 import re
 import shutil
@@ -19,7 +20,7 @@ def storage(scan=False):
     for label, path in (("System /", Path("/")), ("Katalog domowy", home)):
         try:
             usage = shutil.disk_usage(path)
-            lines.extend(["", f"<b>{label}</b> · {usage.used / usage.total:.0%} zajęte",
+            lines.extend(["", f"<b>{label}</b> · {usage.used / usage.total:.0%} zajęte" + bar(usage.used, usage.total),
                           f"Wolne · {size(usage.free)} z {size(usage.total)}"])
         except (OSError, ZeroDivisionError):
             lines.append(label + " · brak danych")
@@ -38,25 +39,43 @@ def folders(home):
     selected = {str(path): label for label, path in paths.items()
                 if path.is_dir() and not path.is_symlink()}
     counts = {}
+    partial = set()
     missing = []
+    timed_out = []
     deadline = time.monotonic() + 6
-    for path, label in selected.items():
+    # Give the largest tree the remaining time after the smaller probes.
+    for path, label in sorted(selected.items(), key=lambda item: item[1] == "Cache aplikacji"):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
-            missing.append(label)
+            timed_out.append(label)
             continue
         try:
             result = subprocess.run(
                 ["/usr/bin/ionice", "-c", "3", "/usr/bin/du", "-sx", "-B1", "--", path],
-                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True,
-                timeout=min(remaining, 1.5), env={"LC_ALL": "C"})
-            counts[label] = int(result.stdout.partition(b"\t")[0])
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                timeout=remaining if label == "Cache aplikacji" else min(remaining, 1.5), env={"LC_ALL": "C"})
+            count, separator, _ = result.stdout.partition(b"\t")
+            if not separator or not count.isdigit() or result.returncode not in (0, 1):
+                missing.append(label)
+                continue
+            if result.returncode:
+                partial.add(label)
+            counts[label] = int(count)
+        except subprocess.TimeoutExpired:
+            timed_out.append(label)
         except (OSError, ValueError, subprocess.SubprocessError):
             missing.append(label)
-    lines = [f"{label} · {size(count)}" for label, count in
-             sorted(counts.items(), key=lambda item: -item[1])]
+    lines = []
+    peak = max(counts.values(), default=0)
+    for label, count in sorted(counts.items(), key=lambda item: -item[1]):
+        suffix = " (odczyt częściowy)" if label in partial else ""
+        lines.append(f"{label} · {size(count)}" + suffix + bar(count, peak))
+    if peak:
+        lines.append("Skala · największy wynik skanu = 100%")
+    if timed_out:
+        lines.append("⏱ Limit czasu · " + ", ".join(timed_out))
     if missing:
-        lines.append("⚠️ Limit czasu lub brak dostępu · " + ", ".join(missing))
+        lines.append("⚠️ Brak odczytu · " + ", ".join(missing))
     return lines + ["Pominięto brakujące katalogi i dowiązania."]
 
 
@@ -86,12 +105,19 @@ def containers(root=Path("/sys/fs/cgroup/system.slice")):
     sample = [(p, cpu(p)) for p in groups[:10]]
     time.sleep(0.25)
     elapsed = (time.monotonic() - start) * 1_000_000
+    readings = []
     for i, (path, before) in enumerate(sample, 1):
         after = cpu(path)
         memory = read_number(path / "memory.current")
         load = "—"
         if before is not None and after is not None and after >= before and elapsed > 0:
             load = f"{100 * (after - before) / elapsed:.1f}%"
-        lines.append(f"#{i} · CPU {load} · RAM {size(memory) if memory is not None else '—'}")
+        readings.append((i, load, memory))
+    peak = max((memory or 0 for _, _, memory in readings), default=0)
+    for i, load, memory in readings:
+        ram = size(memory) if memory is not None else "—"
+        lines.append(f"#{i} · CPU {load} · RAM {ram}" + bar(memory, peak))
+    if peak:
+        lines.append("Paski RAM · względem największego odczytu na liście.")
     lines.append("Do 10 pozycji · 100% CPU = jeden rdzeń. RAM obejmuje cache.")
     return "\n".join(lines)

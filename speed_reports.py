@@ -1,4 +1,5 @@
 """Opt-in local Speedtest Tracker notifications."""
+from meters import bar
 from datetime import datetime
 from http.client import HTTPConnection, HTTPException
 from html import escape
@@ -59,7 +60,7 @@ def render(row):
             number = f"{value:.{precision}f}".rstrip("0").rstrip(".")
             if value > 0 and number == "0":
                 number = "&lt;0.001" if precision == 3 else "&lt;0.01"
-            lines.append(f"{label} {number} {unit}")
+            lines.append(f"{label} {number} {unit}" + (bar(value) if key == "packetLoss" else ""))
 
         server = row.get("server_name")
         if not isinstance(server, str) or not server.isprintable() or not 1 <= len(server.strip()) <= 100:
@@ -70,7 +71,8 @@ def render(row):
 
 def schedule(directory, now=None):
     if timer.period:
-        return timer.describe()
+        elapsed = timer.period - (timer.due - time.time())
+        return timer.describe() + "\nUpłynęło w cyklu" + bar(max(0, elapsed), timer.period)
     try:
         mode = (directory / "speedtest.mode").read_text().strip()
     except OSError:

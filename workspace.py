@@ -1,4 +1,5 @@
 """Confirmed user service controls and credential-free health probes."""
+from meters import bar
 from datetime import datetime
 from http.client import HTTPConnection, HTTPSConnection, HTTPException
 import json
@@ -51,6 +52,7 @@ def open_webui(cancel=None):
 
 def local_status():
     lines = []
+    ready = 0
     for name, unit, port in SERVICES:
         conn = HTTPConnection("127.0.0.1", port, timeout=1)
         try:
@@ -68,7 +70,9 @@ def local_status():
             icon, label = "🟡", "brak potwierdzenia"
         finally:
             conn.close()
+        ready += icon == "🟢"
         lines.append(f"{icon} {name} · {label}")
+    lines.append(f"Gotowe usługi AI · {ready}/{len(SERVICES)}" + bar(ready, len(SERVICES)))
     return "\n".join(lines)
 
 

@@ -14,7 +14,7 @@ class NetworkTests(unittest.TestCase):
         run.return_value = "100% packet loss"
         self.assertIn("brak odpowiedzi", net.ping("test"))
         run.return_value = "0% packet loss\nrtt min/avg/max/mdev = 1/2.5/3/1 ms"
-        self.assertEqual(net.ping("test"), "2.5 ms · 0%")
+        self.assertEqual(net.ping("test"), "2.5 ms · 0%\n" + "▱" * 10)
         run.return_value = ""
         self.assertEqual(net.ping("test"), "niedostępny")
 

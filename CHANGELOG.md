@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Added shared text meters to resource, network, speed, timer and AI readiness views.
+- Preserve partial folder sizes and give application cache the remaining scan budget.
 - Added on-demand Storage Analyzer and Docker Dashboard previews to Control Center.
 - Reorganized the project overview around common tasks and moved setup details to docs/setup.md.
 - Added Duo brand assets, a README banner and the main branch CI badge.

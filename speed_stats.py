@@ -1,4 +1,5 @@
 """On-demand rolling statistics. No history is stored by LCC."""
+from meters import bar
 from datetime import datetime
 from http.client import HTTPException
 from statistics import fmean
@@ -57,6 +58,9 @@ def summary(directory):
         down, up, ping = (fmean(r[i] for r in group) for i in (1, 2, 3))
         text = (f"<b>{label}</b> · liczba pomiarów: {len(group)}\n"
                 f"↓ {down:.2f} Mbps   ↑ {up:.2f} Mbps\nPing · {ping:.2f} ms")
+        peak = max(r[1] for r in group)
+        if peak:
+            text += f"\nŚrednie pobieranie / szczyt {peak:.2f} Mbps" + bar(down, peak)
         if len(group) > 1:
             baseline = fmean(r[1] for r in group[1:])
             if baseline:

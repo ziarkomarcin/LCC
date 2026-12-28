@@ -1,4 +1,5 @@
 """On-demand Linux hardware snapshot. No background sampling."""
+from meters import bar
 from datetime import datetime
 from html import escape
 from pathlib import Path
@@ -40,7 +41,8 @@ def cpu():
               if (value := read(path)).isdigit()]
     time.sleep(0.25)
     frequency = f" · {sum(speeds) / len(speeds) / 1e6:.2f} GHz" if speeds else ""
-    return f"🧠 <b>{escape(name[:70])}</b>\nObciążenie · {utilization(first, cpu_sample())}{frequency}"
+    load = utilization(first, cpu_sample())
+    return f"🧠 <b>{escape(name[:70])}</b>\nObciążenie · {load}{frequency}" + bar(load.removesuffix("%"))
 
 
 def sensors():
@@ -78,8 +80,8 @@ def gpu():
         except ValueError:
             pass
         return "—"
-    return (f"🎮 <b>{escape(name[:70])}</b>\n{fmt(temp, 1)} °C · {fmt(usage)}% · {fmt(watts, 1)} W"
-            f"\nVRAM · {fmt(used)} / {fmt(total)} MiB")
+    return (f"🎮 <b>{escape(name[:70])}</b>\n{fmt(temp, 1)} °C · {fmt(usage)}% · {fmt(watts, 1)} W" + bar(usage)
+            + f"\nVRAM · {fmt(used)} / {fmt(total)} MiB" + bar(used, total))
 
 
 def memory():
@@ -87,12 +89,12 @@ def memory():
               if line.startswith(("MemTotal:", "MemAvailable:"))}
     total = fields["MemTotal"]
     used = total - fields["MemAvailable"]
-    return f"🧩 RAM · {used / 2**20:.1f} / {total / 2**20:.1f} GiB · {used / total:.0%}"
+    return f"🧩 RAM · {used / 2**20:.1f} / {total / 2**20:.1f} GiB · {used / total:.0%}" + bar(used, total)
 
 
 def disk():
     usage = shutil.disk_usage("/")
-    return f"💾 Dysk / · {usage.used / 2**30:.1f} / {usage.total / 2**30:.1f} GiB · {usage.used / usage.total:.0%}"
+    return f"💾 Dysk / · {usage.used / 2**30:.1f} / {usage.total / 2**30:.1f} GiB · {usage.used / usage.total:.0%}" + bar(usage.used, usage.total)
 
 
 def uptime():

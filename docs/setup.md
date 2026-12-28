@@ -144,8 +144,18 @@ The bot runs three ICMP probes per destination via iputils ping (gateway if avai
 
 ## Storage Analyzer
 
-Open Storage Analyzer for filesystem capacity at / and home. These may share space. Skanuj katalogi requests allocated sizes for a fixed set of paths including Downloads, Pobrane, Steam steamapps, trash, application and pacman caches and the persistent journal. The bot uses ionice and GNU du without sudo. It skips missing directories and final symlinks, stays on each filesystem and reports failures separately. Allow 30 seconds between scans. The scan can delay other bot operations for about six seconds. Sizes can overlap and do not predict reclaimable space. No files are removed.
+Open Storage Analyzer for filesystem capacity at / and home. These may share space. Skanuj katalogi requests allocated sizes for a fixed set of paths including Downloads, Pobrane, Steam steamapps, trash, application and pacman caches and the persistent journal. The bot uses ionice and GNU du without sudo. It skips missing directories and final symlinks, stays on each filesystem and labels partial sizes explicitly and reports timeouts separately. The application cache uses the remaining scan time after smaller probes. Allow 30 seconds between scans. The scan can delay other bot operations for about six seconds. Sizes can overlap and do not predict reclaimable space. No files are removed.
 
 ## Docker Dashboard
 
 Open or refresh the panel to check Docker units, the local Tracker endpoint and the recorded schedule. The CPU sample spans about 250 ms. Memory includes cache. Up to ten numbered entries represent visible docker scopes in cgroup v2 system.slice. Numbers are temporary. Stopped, rootless and custom-parent containers may be absent. The dashboard does not query the Docker socket. Existing confirmed Tracker controls remain available.
+
+## Reading the bars
+
+Each segment represents approximately one tenth of the scale. Numeric values remain authoritative. Missing data has no bar. Values above 100% retain their numeric value and fill the bar.
+
+- Hardware and filesystem usage use capacity or utilization. NVMe wear and spare use the reported percentages.
+- Network and Speedtest loss bars fill as loss increases. Empty means zero or very small loss.
+- Folder sizes and Docker memory use the largest reported value in their own list. These are relative comparisons, not shares of disk or host RAM.
+- Speed statistics compare mean download with the peak in each window. The session timer shows elapsed time at refresh.
+- AI readiness counts confirmed healthy services. No additional polling is required.

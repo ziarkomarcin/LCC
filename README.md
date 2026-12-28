@@ -19,13 +19,15 @@ One pinned message in **Control Center** changes as you navigate. Speed reports 
 | Is the delay local or upstream? | [Network Monitor](docs/setup.md#network-monitor-preview) | Compare three pings each to the gateway when available, Cloudflare and Google. Check Wi-Fi signal and link rate. |
 | Is the connection slower than usual? | [Speedtest](docs/setup.md#on-demand-speed-tools) | Compare a recent result with 24-hour and 7-day averages, or confirm a one-off test. |
 | Is the laptop running hot? | [Hardware](docs/setup.md#on-demand-hardware-monitor) | Sample CPU, RAM, temperatures and fans. Read NVIDIA telemetry only when the GPU is active. |
-| Where is disk space going? | [Storage Analyzer](docs/setup.md#storage-analyzer) | Check capacity or request a bounded scan of selected folders. |
+| Where is disk space going? | [Storage Analyzer](docs/setup.md#storage-analyzer) | Check capacity or request a bounded scan with partial results marked. |
 | What is Docker using? | [Docker Dashboard](docs/setup.md#docker-dashboard) | Check engine, socket and Tracker status and sample visible container CPU and memory. |
 | Is the SSD reporting errors? | [Disk Health](docs/setup.md#disk-health-preview) | Read NVMe temperature and, with the optional helper, wear estimates, media errors and critical warnings. |
 | Can I stop Tracker safely? | [Service controls](docs/workflow.md#guarded-shutdown) | Stop Tracker after confirmation. The controller checks for other Docker workloads before stopping the engine. |
 | Is my local workspace ready? | [AI Workspace](docs/setup.md#optional-ai-workspace) | Check Open WebUI and Open Terminal, confirm start or stop, and open Firefox after WebUI responds. |
 
 Hardware, disk and network diagnostics run on request. Optional Tracker reporting and Workspace health checks poll local endpoints when configured. The laptop must be awake and online to respond.
+
+Ten-segment bars summarize existing readings. Folder sizes and container memory use the largest displayed reading as the reference. [Scale guide](docs/setup.md#reading-the-bars)
 
 ## Architecture
 

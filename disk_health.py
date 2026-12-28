@@ -1,4 +1,5 @@
 """Explicit, read-only snapshot of the first NVMe controller and namespace."""
+from meters import bar
 from datetime import datetime
 from html import escape
 import json
@@ -52,8 +53,8 @@ def metrics(data):
               else "🟢 Brak ostrzeżeń krytycznych")
     return "\n".join([
         status,
-        "Szacowane zużycie · " + display("percentage_used", "%"),
-        "Dostępna rezerwa · " + display("available_spare", "%"),
+        "Szacowane zużycie · " + display("percentage_used", "%") + bar(number("percentage_used")),
+        "Dostępna rezerwa · " + display("available_spare", "%") + bar(number("available_spare")),
         "Błędy nośnika · " + display("media_errors"),
         "", "📊 <b>Eksploatacja</b>",
         "Odczyt · " + volume("data_units_read"),

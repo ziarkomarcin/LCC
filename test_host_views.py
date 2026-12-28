@@ -18,12 +18,12 @@ class HostTests(unittest.TestCase):
 
     @patch("host_views.subprocess.run")
     def test_partial(self, run):
-        run.side_effect = [subprocess.TimeoutExpired("du", 1), Mock(stdout=b"2048\tprivate")]
+        run.side_effect = [Mock(returncode=0, stdout=b"2048\tprivate"), subprocess.TimeoutExpired("du", 1)]
         with patch.object(Path, "is_dir", side_effect=[True, True, False, False, False, False, False]), \
                 patch.object(Path, "is_symlink", return_value=False):
             lines = host_views.folders(Path("/fixture"))
-        self.assertEqual(lines[0], "Kosz · 2.0 KiB")
-        self.assertIn("Cache aplikacji", lines[1])
+        self.assertEqual(lines[0], "Kosz · 2.0 KiB\n" + "▰" * 10)
+        self.assertIn("Cache aplikacji", "\n".join(lines))
         self.assertNotIn("private", str(lines))
 
     @patch("host_views.time.sleep")
@@ -67,3 +67,15 @@ class HostTests(unittest.TestCase):
         center.host_view("docker:show")
         self.assertIn("inactive", reports.api.call.call_args.kwargs["text"])
         self.assertEqual(center.view, "docker")
+
+    @patch("host_views.subprocess.run")
+    def test_partial_size_and_cache_budget(self, run):
+        run.side_effect = [Mock(returncode=1, stdout=b"4096\tprivate"),
+                           Mock(returncode=0, stdout=b"1024\tprivate")]
+        with patch.object(Path, "is_dir", side_effect=[True, False, False, False, False, True, False]), \
+                patch.object(Path, "is_symlink", return_value=False):
+            lines = host_views.folders(Path("/fixture"))
+        self.assertIn("Cache pacmana · 4.0 KiB (odczyt częściowy)\n" + "▰" * 10, lines)
+        self.assertIn("Cache aplikacji · 1.0 KiB\n▰▰▰▱▱▱▱▱▱▱", lines)
+        self.assertGreater(run.call_args.kwargs["timeout"], 1.5)
+        self.assertNotIn("private", str(lines))

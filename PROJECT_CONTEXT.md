@@ -1,6 +1,6 @@
 # Legion Control Center · Project context
 
-Last reviewed on 2026-12-28 against [9fb5e28](https://github.com/ziarkomarcin/LCC/commit/9fb5e28) plus local storage and Docker dashboard changes. The bot identifies itself as `0.3.1-preview`. AI Workspace is included in this commit and listed under Unreleased. Check Git history for subsequent changes.
+Last reviewed on 2026-12-28 against [37b3032](https://github.com/ziarkomarcin/LCC/commit/37b3032) plus local storage cache and meter changes. The bot identifies itself as `0.3.1-preview`. AI Workspace is included in this commit and listed under Unreleased. Check Git history for subsequent changes.
 
 ## Start a session
 
@@ -35,7 +35,7 @@ These checks do not start Docker. Avoid Docker CLI queries when the socket could
 
 ## Deployment snapshot
 
-The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main both pointed to 9fb5e28 at review. The observations below are a snapshot. Recheck them before acting.
+The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main both pointed to 37b3032 at review. The observations below are a snapshot. Recheck them before acting.
 
 - The user unit lcc.service was enabled and running. It loads Python from the checkout. The sample unit assumes ~/LCC. Verify the installed path before replacing it.
 - Docker Engine and its socket were observed active with autostart disabled. Both LCC controller units were static and inactive between requests, as expected for oneshot units. Engine activity alone does not establish Tracker health or a running schedule.
@@ -51,7 +51,7 @@ The reference host uses CachyOS, KDE Plasma and Fish. Local main and GitHub main
 
 ## Verification and next work
 
-Run both offline suites from the checkout. The last baseline was 95 tests passing per interpreter on Python 3.12 and 3.14. Compose validation can skip if the plugin is missing.
+Run both offline suites from the checkout. The last baseline was 100 tests passing per interpreter on Python 3.12 and 3.14. Compose validation can skip if the plugin is missing.
 
 ```fish
 python3 -B -m unittest -v
@@ -69,7 +69,9 @@ CI runs on pushes and pull requests targeting main. Check hosted results with `g
 
 Duo assets live in assets/brand. The README uses the rendered banner and a Mermaid architecture diagram. Module instructions live in docs/setup.md. The owner confirmed the Telegram avatar. The first hosted CI run passed on all three Python versions.
 
-Storage Analyzer and Docker Dashboard were deployed from the feature branch. Partial folder results were verified. Check both panels on the phone and verify live container metrics when Docker is next in use.
+Storage Analyzer and Docker Dashboard were deployed from the feature branch. The local cache fix was deployed and verified against both caches. Confirm display in Telegram. Check both panels on the phone and verify live container metrics when Docker is next in use.
+
+Shared meters deployed and the Control Center menu refreshed. The owner approved the meter layout.
 
 Suggested next checks, subject to the owner's priorities:
 

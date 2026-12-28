@@ -1,4 +1,5 @@
 """One bounded IPv4 diagnostic. Never forward raw command output."""
+from meters import bar
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from ipaddress import IPv4Address
@@ -40,7 +41,7 @@ def ping(host):
     if not loss:
         return "niedostępny"
     latency = avg[1] + " ms" if avg else "brak odpowiedzi"
-    return f"{latency} · {loss[1]}%"
+    return f"{latency} · {loss[1]}%" + bar(loss[1])
 
 
 def lookup():
