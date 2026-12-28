@@ -141,3 +141,11 @@ SMART status remains unknown without the optional local provider. On a single-co
 Open Network Monitor in Control Center and choose Wykonaj diagnostykę. No probes run on opening the view. Each request uses iproute2 to select the IPv4 path to Cloudflare, reads interface counters (which can reset), and optionally uses iw for Wi-Fi link details. TX rate is a radio link rate, not measured internet throughput.
 
 The bot runs three ICMP probes per destination via iputils ping (gateway if available, Cloudflare and Google). Missing replies can reflect filtering. The getent lookup of example.org includes local caching and process startup. A ten-second cooldown limits requests. Speedtest opens a separate menu without launching a bandwidth test.
+
+## Storage Analyzer
+
+Open Storage Analyzer for filesystem capacity at / and home. These may share space. Skanuj katalogi requests allocated sizes for a fixed set of paths including Downloads, Pobrane, Steam steamapps, trash, application and pacman caches and the persistent journal. The bot uses ionice and GNU du without sudo. It skips missing directories and final symlinks, stays on each filesystem and reports failures separately. Allow 30 seconds between scans. The scan can delay other bot operations for about six seconds. Sizes can overlap and do not predict reclaimable space. No files are removed.
+
+## Docker Dashboard
+
+Open or refresh the panel to check Docker units, the local Tracker endpoint and the recorded schedule. The CPU sample spans about 250 ms. Memory includes cache. Up to ten numbered entries represent visible docker scopes in cgroup v2 system.slice. Numbers are temporary. Stopped, rootless and custom-parent containers may be absent. The dashboard does not query the Docker socket. Existing confirmed Tracker controls remain available.

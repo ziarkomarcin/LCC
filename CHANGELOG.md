@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added on-demand Storage Analyzer and Docker Dashboard previews to Control Center.
 - Reorganized the project overview around common tasks and moved setup details to docs/setup.md.
 - Added Duo brand assets, a README banner and the main branch CI badge.
 - Added a GitHub Actions matrix for Python 3.12–3.14, syntax checks and selected Ruff rules.

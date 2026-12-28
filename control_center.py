@@ -7,6 +7,7 @@ import tempfile
 from intervals import timer
 from hardware import snapshot
 import disk_health
+import host_views
 import network_monitor
 from speed_stats import summary as speed_summary
 from workspace import workspace, local_status
@@ -120,9 +121,25 @@ class ControlCenter:
             rows = [[button("🟢 Włącz Tracker", "tracker:open"), button("🔴 Wyłącz Tracker", "off:open")],
                     [button("🌐 Speedtest", "lcc:speed"), button("🕒 Harmonogram", "lcc:time")],
                     [button("🖥 Hardware", "hw:open"), button("💽 Disk Health", "disk:open")],
+                    [button("🗂 Storage Analyzer", "storage:open"), button("🐳 Docker Dashboard", "docker:show")],
                     [button("📡 Network Monitor", "net:open")],
                     [button("🤖 AI Workspace", "ai:show"), button("🔄 Odśwież", "lcc:home")]]
         self.edit(view, text + datetime.now().strftime("\n\nAktualizacja · %H:%M:%S"), rows)
+
+    def host_view(self, action):
+        if action == "docker:show":
+            view = "docker"
+            text = "\n\n".join(["🐳 <b>Docker Dashboard</b>", docker_status(),
+                                host_views.containers(), tracker_status(self.reports.directory),
+                                schedule(self.reports.directory)])
+            rows = [[button("🟢 Włącz Tracker", "tracker:open"), button("🔴 Wyłącz Tracker", "off:open")],
+                    [button("🌐 Speedtest", "lcc:speed"), button("🔄 Odśwież", action)]]
+        else:
+            view = "storage"
+            text = host_views.storage(action == "storage:scan")
+            rows = [[button("🔎 Skanuj katalogi", "storage:scan")],
+                    [button("💽 Disk Health", "disk:open"), button("🔄 Miejsce", "storage:open")]]
+        self.edit(view, text + datetime.now().strftime("\n\nOdczyt · %H:%M:%S"), rows + [[HOME]])
 
     def network_view(self, measure=False):
         text = (network_monitor.snapshot() if measure else network_monitor.TITLE

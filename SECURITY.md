@@ -48,3 +48,5 @@ Hardware refresh requires the owner and either the saved Control Center or Hardw
 Disk Health uses fixed sysfs paths and escapes device labels. The installed provider runs from a root-owned copy outside the checkout via isolated Python. It accepts no commands and returns only selected integer counters over an access-controlled Unix socket. Never grant the bot raw disk access. The socket accepts requests from any process running as the owner. The root helper retains CAP_SYS_ADMIN for NVMe ioctls and permits device access to nvme0. Review its code before installing and reinstall after updates.
 
 Network Monitor accepts no user-supplied hosts. Only fixed public targets and the IPv4 gateway selected by the kernel are eligible. Reports omit addresses, SSIDs and raw command output. Public probes expose the source IP to their destinations.
+
+Storage scans accept no paths from Telegram and return fixed labels only. Docker resource samples use systemd cgroups without exposing container IDs or adding socket access.

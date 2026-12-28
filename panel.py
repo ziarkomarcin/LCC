@@ -53,6 +53,18 @@ def callback(query, owner, reports):
             reports.center.show("home")
         return
     workspace.pending = None
+    if action in ("storage:open", "storage:scan", "docker:show"):
+        now = time.monotonic()
+        limits = getattr(center, "host_limits", {})
+        if now < limits.get(action, 0):
+            reports.api.call("answerCallbackQuery", callback_query_id=query["id"],
+                             text="Odczekaj chwilę przed kolejnym odczytem.")
+            return
+        limits[action] = now + (30 if action == "storage:scan" else 5)
+        center.host_limits = limits
+        reports.api.call("answerCallbackQuery", callback_query_id=query["id"])
+        center.host_view(action)
+        return
     if action in ("net:open", "net:read"):
         measure = action == "net:read"
         now = time.monotonic()
